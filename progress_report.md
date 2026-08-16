@@ -8,39 +8,37 @@ LocateFlow Annotation Platform（工程落地项目，自 locate_anything 研究
 
 ## Current Status
 
-Running（P0✅、P1✅ 核心、**P2✅ 验收达成**（200 图/344 框可完整人工审核；Review UI+Decision API+GT Builder 全链路）；下一步 P3 Student Training）
+Running（P0✅、P1✅、P2✅（200 图/344 框可审核）；**P3 核心✅**——YOLOTrain/Evaluate Stage + Student Registry，EvaluateStage 平台复现 v3 mAP50 0.995；下一步 P4 Teacher Feedback + 全量复训长任务）
 
 ---
 
 ## Completed
 
-- reports/ 阶段报告体系（00–12 + INDEX），UTF-8 无 BOM
-- 独立测试 GT 212 框；评估 v3 F1 0.766 > 教师 0.709；教师反哺数据 train234/val12
-- 本地 conda + requirements；WSL 策略（reports/12）；scripts+Eagle 自包含
-- **P0 验收**：8767 可访问；前端 build 联调（Dashboard+Runs）
-- **P1 Run Engine**：Scheduler+GPU Lock、幂等 Stage、RunService、runs API；真实端到端 iter_0001
-- **P2 Review Platform 验收达成**：
-  - ReviewStage（清单+优先级队列）、ReviewService（决策日志+校验）、BuildGTStage（apply_review 适配器→GT）
-  - Review API：GET /api/reviews/{id}、POST /api/reviews/{id}/decision；Review UI（/review/{id}，画布叠加+逐框裁决+快捷键）
-  - 状态机 REVIEW→WAITING_REVIEW 暂停→续跑 BUILD_GT→COMPLETED
-  - 真实端到端 iter_0002（10 图全管线+15 裁决→GT 11 框）；iter_0003（200 图，344 框可审核）
-  - 测试 45 passed
+- reports/ 00–12 + INDEX；UTF-8 无 BOM
+- 独立测试 GT 212 框；v3 F1 0.766 > 教师 0.709；反哺数据 train234/val12；conda+requirements；WSL 策略（reports/12）
+- P0 验收（8767+前端）；P1 Run Engine（iter_0001 e2e）；P2 Review（iter_0002 含裁决→GT；iter_0003 200 图/344 框可审核）
+- **P3 Student Training**：
+  - YOLOTrainStage（recipe 驱动，WSL yolo env 分派）+ EvaluateStage（val_yolo.py → metrics JSON）
+  - Student Registry（ModelService + API：register/promote/rollback；不可变版本+history）
+  - 回归验证：EvaluateStage 复现 v3 **mAP50 0.995 / mAP50-95 0.9537**（§6.4 基准）
+  - 训练链路：iter_0006 训练（2 epochs）→ iter_0007 评估（mAP50 0.7026）；注册 v3(VALIDATED) + v4_candidate(CANDIDATE)
+  - 测试 50 passed
 
 ---
 
 ## In Progress
 
-- P3 Student Training（YOLOTrainStage/EvaluateStage + Student Registry）——下一步
-- 教师 LoRA v1 小步验证（WSL deepSpeed）
-- P2 产品化打磨（批量裁决/冲突标记/碎片合并建议，P7 收尾）
+- P4 Teacher Feedback（TeacherFeedbackStage/TeacherTrainStage + Teacher Registry + Regression Gate）——下一步
+- 全量复训长任务（200 epochs @ 2K，平台内）
+- 教师 LoRA v1 小步验证
 
 ---
 
 ## Next Step
 
-1. P3：YOLOTrainStage 经 Runtime 分派 WSL 训练（复现 v3 mAP50≈0.995）+ EvaluateStage + Student Registry
-2. 教师 LoRA v1 小步验证（50–150 steps）
-3. P4 Teacher Feedback（GT→LoRA 数据→teacher_tw_v1）
+1. P4：TeacherFeedbackStage（GT→LoRA 数据）+ TeacherTrainStage（WSL locate_anything_sft）+ Teacher Registry + Regression Gate → teacher_tw_v1
+2. 全量复训（平台内长任务）复现 v3 完整训练
+3. 教师 LoRA v1 小步验证（50–150 steps）
 
 ---
 
@@ -52,23 +50,24 @@ Running（P0✅、P1✅ 核心、**P2✅ 验收达成**（200 图/344 框可完�
 - [2026-08-16 23:xx] 新建conda环境，从头设计安装依赖：项目最终产出requirement.txt
 - [2026-08-16 23:xx] 可以评估一下使能wsl相关收益和风险：……改为 wsl 支持，必要时候回退 windows conda。对应的，你需要在 wsl 上也建立或者复用conda环境。
 - [2026-08-17 00:xx] 按照你的计划推进，没有重大阻塞或者决策项之前不需要停下询问。
-- [2026-08-17 00:33] 继续
+- [2026-08-17 00:50] 继续（P2→P3 推进）
 
 ---
 
 ## Timeline
 
-- [2026-08-17 00:33] P2 实现：ReviewStage/ReviewService/BuildGTStage + Review API + React Review UI + 状态机 WAITING_REVIEW 暂停/续跑
-- [2026-08-17 00:33] 真实端到端 iter_0002：10 图全管线 + 15 裁决（accept7/wrong4/delete4）→ GT 11 框（scooter6/bicycle5）
-- [2026-08-17 00:33] P2 验收 iter_0003：200 图全管线（WSL 标注+交叉校验）→ 344 框可审核（P0=35/P1=88/P3=77）
-- [2026-08-17 00:33] 测试 45 passed；报告/双报告更新
+- [2026-08-17 00:50] P3 实现：train_yolo_generic.py/val_yolo.py + YOLOTrain/Evaluate Stage + ModelService/API
+- [2026-08-17 00:50] EvaluateStage 平台复现 v3：mAP50 0.995 / mAP50-95 0.9537（回归基准）
+- [2026-08-17 00:50] 训练链路验证：iter_0006 YOLO_TRAIN（tw2k 2 epochs）→ iter_0007 EVALUATE（mAP50 0.7026）；注册 v3 + v4_candidate
+- [2026-08-17 00:50] 修复：训练权重默认路径（仓库内 yolo26s.pt）、EVALUATE model 路径翻译
+- [2026-08-17 00:50] 测试 50 passed；报告/双报告更新
 
 ---
 
 ## Notes
 
-- 事实基线：教师 F1 0.709 / v3 F1 0.766（200 图独立 GT）；v3 mAP50 0.995（12 图 val）
+- 事实基线：v3 mAP50 0.995 / mAP50-95 0.9537（平台复现）；教师 F1 0.709 / v3 F1 0.766（200 图独立 GT）
 - 运行时：WSL teacher=locate_anything_sft / student=yolo / platform=locateflow；Windows 回退 locateflow
 - 端口：8767=平台；5173=Vite dev
-- 平台进程：uvicorn session（PID 14944 @ 8767）
+- 平台进程：uvicorn session（PID 8804 @ 8767）
 - 编码约定：reports/ 统一 UTF-8（无 BOM）

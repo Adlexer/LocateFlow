@@ -14,7 +14,7 @@
 | 03 | [03_p0_platform_skeleton.md](./03_p0_platform_skeleton.md) | 2026-08-16 | P0 平台骨架 | ✅ 验收达成：8767 可访问；前端 build 联调；研究 scripts+Eagle 迁入自包含；38 tests | done |
 | 04 | [04_p1_run_engine.md](./04_p1_run_engine.md) | 2026-08-16 | P1 Run Engine | ✅ 核心落地+真实端到端（iter_0001-0003）；幂等 SKIP；REVIEW/BUILD_GT 已由 P2 接入；训练阶段待 P3 | in-progress |
 | 05 | [05_p2_review_platform.md](./05_p2_review_platform.md) | 2026-08-16 | P2 审核平台 | ✅ 平台验收达成：200 图/344 框可完整审核（iter_0003）；Review UI+Decision API+GT Builder 全链路；iter_0002 含人工裁决→GT；45 tests | done |
-| 06 | [06_p3_student_training.md](./06_p3_student_training.md) | 2026-08-16 | P3 学生训练 | 独立 200 图 GT 评估✅：v3 F1 0.766 > 教师 0.709；平台训练 Stage/Registry 待建 | in-progress |
+| 06 | [06_p3_student_training.md](./06_p3_student_training.md) | 2026-08-16 | P3 学生训练 | 平台✅：YOLOTrain/Evaluate Stage + Student Registry；EvaluateStage 复现 v3 mAP50 0.995；训练→评估链路 iter_0006→0007；全量复训待长任务 | in-progress |
 | 07 | [07_p4_teacher_feedback.md](./07_p4_teacher_feedback.md) | 2026-08-16 | P4 教师反馈 | GT→LoRA→候选→回归→promote；验收=teacher_tw_v1 可注册/评估/promote/rollback | pending |
 | 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 收敛判定=修正率<5% 且一致率>95%（≥500 框、连续 2 轮）；真实指标=修正率 43.9%、一致率 55.2%→NOT_CONVERGED | pending |
 | 09 | [09_p6_agent_integration.md](./09_p6_agent_integration.md) | 2026-08-16 | P6 Agent 集成 | skill=API 客户端；Agent 不直接修改 Artifact；验收=Agent 走 API 推进 Run | pending |

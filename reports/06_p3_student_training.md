@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 05（P2 Review Platform）
 - 定位：PROJECT.md §7 P3；把研究期 YOLO 训推框架接入平台
-- 状态：pending（未开始）
+- 状态：in-progress（2026-08-17 核心落地：YOLOTrain/Evaluate Stage + Student Registry；全量复现 v3 训练待长任务）
 
 ---
 
@@ -88,3 +88,15 @@ environment: { python: "3.10", ultralytics: "8.4.118" }
 - YOLO 碎片：raw 279 → merged 266（13 组合并，~4.7%）
 - 结论：**v3 在 200 图独立人工 GT 上首次超越教师**（F1 0.766 vs 0.709）——扩数据+调优使学生成为该域更强的检测器；教师优势在高召回（标注提案引擎），劣势在精度（误检+类别混淆）
 - 该结果同时是 P3 平台"复现 v3"验收的独立真值口径（12 图 val 之外）
+---
+
+## 10. 平台 P3 进度（2026-08-17）
+
+- ✅ YOLOTrainStage：`scripts/yolo/train_yolo_generic.py`（recipe 驱动）+ Runtime 分派 WSL yolo env；GPU Lock 由调度器持有
+- ✅ EvaluateStage：`scripts/yolo/val_yolo.py` → metrics JSON（mAP50/mAP50-95/P/R）
+- ✅ Student Registry：`app/core/model_service.py` + API（POST/GET /api/models、promote/rollback）；models/students/ 不可变版本 + history
+- ✅ 回归验证：平台内 EvaluateStage 评估 v3 → **mAP50 0.995 / mAP50-95 0.9537 / P 0.9239 / R 0.9793**（与 PROJECT.md §0.4 / reports/14 一致，§6.4 回归基准达成）
+- ✅ 训练链路验证：iter_0006 YOLO_TRAIN（tw2k 真实数据，2 epochs@imgsz320）→ best.pt → iter_0007 EVALUATE（mAP50 0.7026，欠训练符合预期）
+- ✅ 注册：yolo26s_tw_v3（VALIDATED）、yolo26s_tw_v4_candidate（CANDIDATE）
+- ⏳ 全量复现：平台内 200 epochs @ 2K 数据长训练（~30-60min）作为后续任务
+- 已知修复：训练权重默认路径改为仓库内 yolo26s.pt（避免 WSL 下载卡住）；EVALUATE model 路径按后端翻译

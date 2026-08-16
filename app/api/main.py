@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from fastapi import HTTPException
 
 from app.core.review_service import ReviewError, ReviewService
+from app.core.model_service import ModelError, ModelService
 from app.core.run_service import RunNotFoundError, RunService
 from app.core.state_machine import TransitionError
 from app.execution.runtime import Runtime
@@ -31,6 +32,16 @@ class ProjectCreate(BaseModel):
     name: str
     classes: list[ClassDef] = Field(default_factory=list)
     description: str = ""
+
+
+class ModelCreate(BaseModel):
+    id: str
+    kind: str = "student"
+    state: str = "TRAINING"
+    run_id: str | None = None
+    recipe: dict | None = None
+    checkpoint: str | None = None
+    metrics: dict | None = None
 
 
 class ReviewDecision(BaseModel):
@@ -123,6 +134,7 @@ def create_app(
     scheduler = scheduler or Scheduler(root / "index" / "gpu.lock")
     run_service = run_service or RunService(store, runtime, scheduler)
     review_service = ReviewService(store)
+    model_service = ModelService(store)
 
     app = FastAPI(title="LocateFlow Control Plane", version=SERVICE_VERSION)
 
@@ -191,6 +203,41 @@ def create_app(
         except RunNotFoundError as exc:
             raise HTTPException(status_code=404, detail="run not found") from exc
         except ReviewError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/models")
+    def list_models(kind: str | None = None) -> list[dict]:
+        return model_service.list(kind)
+
+    @app.post("/api/models", status_code=201)
+    def register_model(body: ModelCreate) -> dict:
+        try:
+            return model_service.register(
+                body.id, body.kind, state=body.state, run_id=body.run_id,
+                recipe=body.recipe, checkpoint=body.checkpoint, metrics=body.metrics,
+            )
+        except ModelError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/models/{model_id}")
+    def get_model(model_id: str, kind: str = "student") -> dict:
+        try:
+            return model_service.get(model_id, kind)
+        except ModelError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.post("/api/models/{model_id}/promote")
+    def promote_model(model_id: str, kind: str = "student") -> dict:
+        try:
+            return model_service.promote(model_id, kind)
+        except ModelError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/models/{model_id}/rollback")
+    def rollback_model(model_id: str, kind: str = "student") -> dict:
+        try:
+            return model_service.rollback(model_id, kind)
+        except ModelError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
 
     @app.post("/api/reviews/{run_id}/decision")
