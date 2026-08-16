@@ -246,6 +246,13 @@ def create_app(
         except ModelError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    @app.post("/api/models/{model_id}/reject")
+    def reject_model(model_id: str, kind: str = "student") -> dict:
+        try:
+            return model_service.reject(model_id, kind)
+        except ModelError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
     @app.post("/api/models/{model_id}/promote")
     def promote_model(model_id: str, kind: str = "student") -> dict:
         try:

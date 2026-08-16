@@ -8,7 +8,7 @@ LocateFlow Annotation Platform（工程落地项目，自 locate_anything 研究
 
 ## Current Status
 
-Running（P0✅、P1✅、P2✅、P3✅、P4✅ 核心、**P5✅ 核心**——收敛计算器+自动报告，真实数据 NOT_CONVERGED；下一步：真实教师回归评估 + P6 Agent Integration）
+Running（P0✅–P5✅；**真实教师回归评估完成**：3-step LoRA 未通过门禁 → locateanything_tw_v1 REJECTED（科学诚实）；下一步 P6 Agent Integration）
 
 ---
 
@@ -16,29 +16,24 @@ Running（P0✅、P1✅、P2✅、P3✅、P4✅ 核心、**P5✅ 核心**——�
 
 - reports/ 00–12 + INDEX；UTF-8 无 BOM
 - 独立测试 GT 212 框；v3 F1 0.766 > 教师 0.709；反哺数据；conda+requirements；WSL 策略（reports/12）
-- P0（8767+前端）；P1 Run Engine；P2 Review（200 图/344 框可审核）；P3 训练（复现 v3 mAP50 0.995）；P4 教师反馈（LoRA 3steps + Registry + 门禁）
-- **P5 Convergence Engine**：
-  - 收敛计算器（§1.21-1.22）：修正率<5%、一致率>95%、窗口≥500、连续 2 轮 + 辅助 gate 类别混淆<1%
-  - ConvergenceService 从 runs 自动构建轮次；GET /api/convergence
-  - 自动报告：ReportService 生成 reports/platform/{progress,result,INDEX}.md（Run/Model 数据驱动）
-  - 真实验证：iter_0001-0009 → NOT_CONVERGED（一致率 46.7%~55.2%）
-  - 测试 62 passed
+- P0–P5：平台骨架/引擎/审核/训练/教师反馈/收敛（详见 result_report）
+- **真实教师回归评估**（eval_teacher_gt.py，20 图/17 GT 框）：
+  - base F1 0.7273；LoRA(3steps) F1 0.6400 → **未通过门禁** → REJECTED
+- 新增 reject API（REJECTED 状态）
 
 ---
 
 ## In Progress
 
-- 真实教师回归评估：locateanything_tw_v1（LoRA）vs base 在独立 GT 上 F1/IoU（当前 regression 占位）
-- P6 Agent Integration（skill=API 客户端）——下一步
-- 全量复训长任务；教师 LoRA 正式 150 steps
+- P6 Agent Integration（skills/annotation-yolo-loop → API 客户端）——下一步
+- 全量复训长任务；教师 LoRA 正式 150 steps（GT 累积后）
 
 ---
 
 ## Next Step
 
-1. 真实教师回归评估（LoRA vs base，独立 GT）→ 覆盖占位 regression
-2. P6 Agent Integration：skills/annotation-yolo-loop 重写为 API 客户端
-3. P7 生产基线（全能力清单 + 验收 A–F）
+1. P6：skills/annotation-yolo-loop/SKILL.md 重写为 Control Plane API 客户端（create_run/start/status/review/training/metrics/promote），验收=Agent 不直接改 Artifact
+2. P7 生产基线（全能力清单 + 验收 A–F + tiny fixture 端到端）
 
 ---
 
@@ -50,23 +45,20 @@ Running（P0✅、P1✅、P2✅、P3✅、P4✅ 核心、**P5✅ 核心**——�
 - [2026-08-16 23:xx] 新建conda环境，从头设计安装依赖：项目最终产出requirement.txt
 - [2026-08-16 23:xx] 可以评估一下使能wsl相关收益和风险：……改为 wsl 支持，必要时候回退 windows conda。对应的，你需要在 wsl 上也建立或者复用conda环境。
 - [2026-08-17 00:xx] 按照你的计划推进，没有重大阻塞或者决策项之前不需要停下询问。
-- [2026-08-17 01:08] 继续（P4→P5 推进）
+- [2026-08-17 01:12] 继续（P5→真实回归评估→P6 推进）
 
 ---
 
 ## Timeline
 
-- [2026-08-17 01:08] P5 实现：convergence.py（计算器+服务）+ report_service.py（自动报告）+ API + Dashboard 收敛区
-- [2026-08-17 01:08] 真实数据验证：iter_0001-0009 → NOT_CONVERGED（一致率 46.7%~55.2%）；自动报告生成于 reports/platform/
-- [2026-08-17 01:08] 测试 62 passed；报告/双报告更新
+- [2026-08-17 01:12] 新增 scripts/eval/eval_teacher_gt.py + reject API
+- [2026-08-17 01:12] 真实回归：iter_0010(base)/iter_0011(LoRA) 各标注 20 图 → base F1 0.7273 vs LoRA 0.6400 → 未过门禁 → locateanything_tw_v1 REJECTED
 
 ---
 
 ## Notes
 
-- 事实基线：v3 mAP50 0.995（平台复现）；教师 F1 0.709 / v3 F1 0.766（200 图独立 GT）
-- 收敛：NOT_CONVERGED（一致率 55.2% 距 95% 远；修正率 43.9% 距 5% 远）
-- reports/platform/ 为平台自动生成（不入库，可再生）
-- 端口：8767=平台；5173=Vite dev
-- 平台进程：uvicorn session（PID 4376 @ 8767）
+- 事实基线：v3 mAP50 0.995；教师 base F1 0.709（200 图独立 GT）/ 0.727（20 图子集）
+- 收敛 NOT_CONVERGED；教师 LoRA 冒烟未通过回归（需正式训练）
+- 端口：8767=平台；5173=Vite dev；平台进程 PID 2704
 - 编码约定：reports/ 统一 UTF-8（无 BOM）

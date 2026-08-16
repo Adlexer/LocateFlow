@@ -100,6 +100,12 @@ class ModelService:
         )
         return rec
 
+    def reject(self, model_id: str, kind: str = "student", note: str = "") -> dict:
+        rec = self.get(model_id, kind)
+        if rec["state"] == ModelState.REJECTED.value:
+            return rec
+        return self._set_state(kind, model_id, ModelState.REJECTED, note or "rejected")
+
     def promote(self, model_id: str, kind: str = "student", note: str = "") -> dict:
         rec = self.get(model_id, kind)
         cur = ModelState(rec["state"])

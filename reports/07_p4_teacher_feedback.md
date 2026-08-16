@@ -73,5 +73,11 @@
 - ✅ Regression Gate（§1.25）：teacher 提升到 VALIDATED+ 必须记录 PASSED regression；门禁实测：未记录→阻断，记录后→放行；rollback 仅限 ACTIVE→previous VALIDATED
 - ✅ 生命周期验证：locateanything_tw_v1 CANDIDATE→VALIDATED→RELEASED→ACTIVE→回滚 VALIDATED（history 完整）
 - ✅ 测试 55 passed
-- ⏳ 真实回归评估（LoRA vs base 在独立 GT 上 F1/IoU 对比）待跑——当前 regression 记录为占位标记，真实使用前必须重跑 gate
+- ✅ 真实回归评估（2026-08-17，20 图/17 GT 框，eval_teacher_gt.py）：
+  | 模型 | P | R | F1 |
+  |---|---|---|---|
+  | base（LocateAnything） | 0.593 | 0.941 | **0.7273** |
+  | LoRA（3 steps 冒烟） | 0.485 | 0.941 | **0.6400** |
+  - 结论：3-step LoRA **未通过回归门禁**（F1 delta -0.087 > 容差 0.05）→ locateanything_tw_v1 记录 regression passed=False 并置 **REJECTED**（科学诚实：冒烟 LoRA 未改善，需正式 150 steps + 更多 GT）
+- 新增：POST /api/models/{id}/reject（REJECTED 状态）；scripts/eval/eval_teacher_gt.py（教师预测 vs GT 评估，P4/P7 复用）
 - 已修复：train_lora.sh 尾部 tokenizer 恢复段 MAX_SEQ 未传入 python 的 bug（工程仓库副本）
