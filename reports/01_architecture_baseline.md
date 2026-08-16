@@ -114,3 +114,8 @@ Human(Web UI) → Control Plane(Project/Dataset/Run/Review/Training/Model/Evalua
 - 依赖：requirements.txt（设计清单）+ requirements.lock.txt（精确锁定）；学生 ultralytics 8.4.118 / torch 2.9.0+cu130；教师 transformers 4.57.1 / peft 0.12.0。
 - 例外：deepspeed（教师 LoRA 训练）在 Windows 官方支持有限，如确需按特殊场景另行评估；flash-attn 在 Windows 无轮子，教师推理回退 sdpa/eager。
 - 平台自身依赖仍与运行时隔离（requirements.txt 注释分节），但物理上同环境共存，属工程取舍。
+### 12.1 策略修订（2026-08-16：WSL 优先 + Windows conda 回退）
+
+- 上表"本地 conda、非 WSL"策略修订为 **WSL 优先、Windows conda 回退**（详见 reports/12）。
+- 原因：本项目为本地自用工具（不具推广性），WSL 的研究栈对齐 + deepSpeed/flash-attn 可用收益 > 双环境维护成本。
+- 落地：`app/execution/runtime.py`（auto 探测回退）；configs/locateflow.yaml 环境矩阵；WSL `locate_anything_sft`/`yolo` 复用、WSL `locateflow` 新建。

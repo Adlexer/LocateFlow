@@ -19,7 +19,8 @@
 | 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 收敛判定=修正率<5% 且一致率>95%（≥500 框、连续 2 轮）；真实指标=修正率 43.9%、一致率 55.2%→NOT_CONVERGED | pending |
 | 09 | [09_p6_agent_integration.md](./09_p6_agent_integration.md) | 2026-08-16 | P6 Agent 集成 | skill=API 客户端；Agent 不直接修改 Artifact；验收=Agent 走 API 推进 Run | pending |
 | 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | v1.0 全能力清单 + 验收准则 A–F（体验/可复现/可靠/治理/Agent 独立/历史兼容） | pending |
-| 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估（v3 0.766/教师 0.709）→反哺数据（train234/val12）；LoRA v1 待本地 conda 评估 | in-progress |
+| 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估（v3 0.766/教师 0.709）→反哺数据（train234/val12）；LoRA v1 待训练链路 | in-progress |
+| 12 | [12_runtime_strategy_wsl.md](./12_runtime_strategy_wsl.md) | 2026-08-16 | 运行时策略：WSL 优先 + 回退 | 评估收益（研究对齐/deepspeed/flash-attn）与风险（双环境//mnt/c/GPU 锁）；决策 WSL 优先 auto 回退；WSL envs 复用+新建，runtime.py 落地 | done |
 
 ## 维护规则
 

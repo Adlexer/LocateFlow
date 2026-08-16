@@ -27,7 +27,12 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_conda.ps1 -Dev
 # 若 8767 被复核服务占用：.\run_platform.ps1 -Port 8768
 ```
 
-依赖管理：`requirements.txt`（设计清单）+ `requirements.lock.txt`（精确锁定）。学生（ultralytics）与教师（transformers/peft）运行时均在本机 conda 环境 `locateflow` 内。
+依赖管理：`requirements.txt`（设计清单）+ `requirements.lock.txt`（精确锁定）。
+
+运行时策略（reports/12）：**WSL 优先 + Windows conda 回退（auto）**。
+- WSL（GPU 运行时）：教师→`locate_anything_sft`、学生→`yolo`（复用研究验证环境）；平台→`locateflow`（新建，轻量）
+- Windows conda（回退）：全部角色→`locateflow`（requirements.txt）
+- 平台控制面始终在 Windows 侧运行；GPU workload 经 `app/execution/runtime.py` 自动分派
 
 ## 端口约定
 

@@ -8,9 +8,19 @@ storage:
 execution:
   gpu_concurrency: 1   # RTX 5060 Ti 16GB：教师训练/推理、YOLO 训练不可并发 (PROJECT.md §1.14-1.15)
 runtime:
-  policy: local_conda_windows   # 用户指令 2026-08-16：非特殊情况不使用 WSL
-  conda_env: locateflow
-  python: C:\Conda\Envs\locateflow\python.exe
-  teacher_env: locateflow       # transformers 4.57.1 / peft 0.12.0（LocateAnything 标注+LoRA）
-  student_env: locateflow       # ultralytics 8.4.118 / torch 2.9.0+cu130
+  mode: auto                 # auto | wsl | windows（WSL 优先，失败回退 Windows conda，见 reports/12）
   yoloconfig_dir: index/ultralytics   # ultralytics 设置目录（避免写 AppData\Roaming）
+  wsl:
+    distro: Ubuntu-24.04
+    conda_sh: /home/xu/miniconda3/etc/profile.d/conda.sh
+    envs:
+      teacher: locate_anything_sft    # transformers 4.57.1 / deepspeed 0.15.4 / peft 0.12.0
+      student: yolo                   # ultralytics 8.4.118 / torch 2.9.0+cu130
+      platform: locateflow
+  windows:
+    conda_env: locateflow
+    python: C:\Conda\Envs\locateflow\python.exe
+    envs:
+      teacher: locateflow
+      student: locateflow
+      platform: locateflow
