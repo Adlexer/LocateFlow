@@ -112,3 +112,33 @@ def test_review_api(tmp_path):
     r2 = client.post("/api/reviews/iter_0001/decision", json={"image": "a.jpg", "box_id": 1, "decision": "accept"})
     assert r2.status_code == 200
     assert r2.json()["decisions"]["1"] == "accept"
+
+def test_skip_decision(tmp_path):
+    store = _make_run(tmp_path)
+    rv = ReviewService(store)
+    rv.submit_decision("iter_0001", {"image": "a.jpg", "box_id": 1, "decision": "skip"})
+    rev = rv.get_review("iter_0001")
+    assert rev["decisions"]["1"] == "skip"
+    assert rev["progress"]["reviewed_boxes"] == 0  # skip not counted as reviewed
+
+
+def test_empty_image_decision(tmp_path):
+    store = _make_run(tmp_path)
+    rv = ReviewService(store)
+    rv.submit_decision("iter_0001", {"image": "a.jpg", "decision": "empty_image"})
+    rev = rv.get_review("iter_0001")
+    assert rev["decisions"]["1"] == "delete"
+    assert rev["empty_images"] == ["a.jpg"]
+
+
+def test_add_decision_with_class(tmp_path):
+    store = _make_run(tmp_path)
+    rv = ReviewService(store)
+    rv.submit_decision(
+        "iter_0001",
+        {"image": "a.jpg", "decision": "add",
+         "box": {"x1": 0.1, "y1": 0.1, "x2": 0.3, "y2": 0.3, "class": "bicycle"}},
+    )
+    rev = rv.get_review("iter_0001")
+    assert rev["missing"][0]["class"] == "bicycle"
+    assert rev["missing"][0]["x1"] == 0.1

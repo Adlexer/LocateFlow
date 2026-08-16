@@ -210,3 +210,16 @@ class RunService:
                 if (d / "run.json").exists():
                     out.append(self.get(d.name))
         return out
+
+    # ---- explicit control transitions (PROJECT.md §1.31 console actions) ----
+    def transition(self, run_id: str, target: str, note: str = "") -> dict:
+        """Apply a validated state-machine transition (cancel/retry/rollback).
+
+        Only transitions allowed by RunStateMachine are persisted; anything else
+        raises TransitionError so the UI surfaces the honest reason.
+        """
+        state = self._read_state(run_id)
+        sm = RunStateMachine(RunState(state["state"]))
+        sm.transition(RunState(target))
+        self._write_state(run_id, RunState(target), state.get("stage_results", {}))
+        return self.get(run_id)

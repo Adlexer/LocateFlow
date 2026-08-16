@@ -92,9 +92,10 @@ def main():
         for m in missing_by_image.get(rel, []):
             x1, y1, x2, y2 = m["x1"], m["y1"], m["x2"], m["y2"]
             cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-            cid = CLASSES.index(
-                "electric scooter"
-            )  # missing default class; override via note
+            cls = m.get("class") or "electric scooter"  # default class; override via add box.class
+            if cls not in CLASSES:
+                cls = "electric scooter"
+            cid = CLASSES.index(cls)
             kept.append(f"{cid} {cx:.6f} {cy:.6f} {x2 - x1:.6f} {y2 - y1:.6f}")
             stats["missing_added"] += 1
             stats["gt_boxes"] += 1
@@ -128,3 +129,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

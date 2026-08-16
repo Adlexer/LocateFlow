@@ -8,7 +8,7 @@ LocateFlow Annotation Platform（工程落地项目，自 locate_anything 研究
 
 ## Current Status
 
-Running（P0–P6 全部达成；**P7 验收推进中**——§6.3 E2E 冒烟 PASS、17 项能力审计✅、数据集版本链注册；v1.0 发布收尾）
+Running（P0–P7 全部达成 + v1.0.0 发布；**最终 Web UI 闭环已交付**——10 页面 + Review 工作台 + Run Console，浏览器级验证通过）
 
 ---
 
@@ -18,6 +18,7 @@ Running（P0–P6 全部达成；**P7 验收推进中**——§6.3 E2E 冒烟 PA
 - 独立测试 GT 212 框；v3 F1 0.766 > 教师 0.709；反哺数据；conda+requirements；WSL 策略（reports/12）
 - P0 骨架；P1 引擎；P2 审核；P3 训练；P4 教师反馈（真实回归 REJECTED）；P5 收敛；P6 Agent 集成
 - **P7 推进**：
+  - **最终 Web UI 闭环（reports/13）**：AntD+hash 路由；Dashboard/Projects/Datasets/Runs/RunDetail/Review/Training/Models/Evaluation/Reports/Settings 全部可操作；Review（§1.30）缩放/图层/快捷键/全套决策；Run Console（§1.31）动作+Logs/Artifacts/Metrics；后端+14 端点；67 tests
   - §6.3 E2E 冒烟 PASS（scripts/e2e_smoke.py，iter_0012：10 图全管线 COMPLETED + GT）
   - §6.4 复现 v3 mAP50 0.995（iter_0004）
   - 17 项能力清单审计✅（reports/10 §9）
@@ -27,15 +28,17 @@ Running（P0–P6 全部达成；**P7 验收推进中**——§6.3 E2E 冒烟 PA
 
 ## In Progress
 
-- v1.0 发布收尾：README/launcher 最终文档；版本固化
+- v1.0 发布收尾：README/launcher 最终文档；版本固化（✅）
+- **最终 Web UI 闭环交付（reports/13）**（✅ 2026-08-17）
 - 全量复训长任务；教师 LoRA 正式 150 steps（GT 累积后）
 
 ---
 
 ## Next Step
 
-1. v1.0 发布：README 完整化（架构/API/CLI/环境）、版本号 v1.0.0、最终验收结论（reports/10）
+1. ~~v1.0 发布：README/版本/验收~~（✅ 已发布）
 2. 教师 LoRA 正式训练（150 steps，GT 累积后）
+3. 可选 UI 增强：画布选区级 merge/split、per-run GPU 占用曲线（reports/13 §9）
 
 ---
 
@@ -65,3 +68,6 @@ Running（P0–P6 全部达成；**P7 验收推进中**——§6.3 E2E 冒烟 PA
 - 收敛 NOT_CONVERGED；教师 LoRA 冒烟未通过回归（REJECTED）
 - 端口：8767=平台；5173=Vite dev；平台进程 PID 2704
 - 编码约定：reports/ 统一 UTF-8（无 BOM）
+
+- [2026-08-17 09:xx] 在 UI 上面，我只看到 dashboard 存在。对于全流程的闭环没有对应的 UI 操作吗？
+- [2026-08-17 09:xx] 启动最终的Web UI设计之前，建议再次审阅一遍PROJECT.md，看看Web UI具体功能设计实现。除此之外，UI的实现你可以联网搜索相关资料，甚至查找相关UI设计skill，来辅助你完成UI设计。

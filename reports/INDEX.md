@@ -21,6 +21,7 @@
 | 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | ✅ **v1.0.0 发布**：17 项能力✅、§6.3 E2E PASS、§6.4 复现 v3 mAP50 0.995、验收 A–F 满足 | done |
 | 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估→反哺数据；P1 真实端到端 iter_0001 ✅；LoRA v1 待小步验证 | in-progress |
 | 12 | [12_runtime_strategy_wsl.md](./12_runtime_strategy_wsl.md) | 2026-08-16 | 运行时策略：WSL 优先 + 回退 | 评估收益（研究对齐/deepspeed/flash-attn）与风险（双环境//mnt/c/GPU 锁）；决策 WSL 优先 auto 回退；WSL envs 复用+新建，runtime.py 落地 | done |
+| 13 | [13_web_ui_console.md](./13_web_ui_console.md) | 2026-08-17 | 最终 Web UI：全流程闭环控制台 | 10 页面+审核工作台按 §1.29–1.31 落地（AntD+hash 路由）；Run Console 动作/Logs/Artifacts/Metrics；Review 缩放/图层/快捷键/全套决策；后端+14 端点；67 tests；浏览器级验证 | done |
 
 ## 维护规则
 

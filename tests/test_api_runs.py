@@ -51,3 +51,48 @@ def test_run_unknown_stage_422(tmp_path):
 def test_run_not_found_404(tmp_path):
     client, _ = _client(tmp_path)
     assert client.get("/api/runs/iter_9999").status_code == 404
+
+def test_run_control_actions(tmp_path):
+    client, store = _client(tmp_path)
+    r = client.post("/api/runs", json={"project_id": "p", "stages": ["SAMPLE"],
+                                       "config": {"source_dir": str(tmp_path), "count": 1, "seed": 1}})
+    run_id = r.json()["id"]
+    # cancel from CREATED
+    c = client.post(f"/api/runs/{run_id}/cancel")
+    assert c.status_code == 200 and c.json()["state"] == "CANCELLED"
+    # cancel again -> 409 (terminal)
+    assert client.post(f"/api/runs/{run_id}/cancel").status_code == 409
+    # pause on CANCELLED -> 409 with honest message
+    assert client.post(f"/api/runs/{run_id}/pause").status_code == 409
+    # force FAILED on disk, then retry -> QUEUED
+    import json
+    state_path = store.run_dir(run_id) / "state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    state["state"] = "FAILED"
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    retry = client.post(f"/api/runs/{run_id}/retry")
+    assert retry.status_code == 200 and retry.json()["state"] == "QUEUED"
+    # force FAILED again, then rollback -> ROLLED_BACK
+    state["state"] = "FAILED"
+    state_path.write_text(json.dumps(state), encoding="utf-8")
+    rb = client.post(f"/api/runs/{run_id}/rollback")
+    assert rb.status_code == 200 and rb.json()["state"] == "ROLLED_BACK"
+
+
+def test_run_aux_endpoints(tmp_path):
+    client, store = _client(tmp_path)
+    assert client.get("/api/settings").status_code == 200
+    assert client.get("/api/settings").json()["service"] == "locateflow"
+    r = client.post("/api/runs", json={"project_id": "p", "stages": ["SAMPLE"],
+                                       "config": {"source_dir": str(tmp_path), "count": 1, "seed": 1}})
+    run_id = r.json()["id"]
+    run_dir = store.run_dir(run_id)
+    (run_dir / "logs" / "stage.log").write_text("hello world\n", encoding="utf-8")
+    (run_dir / "metrics" / "eval.json").write_text('{"mAP50": 0.99}', encoding="utf-8")
+    logs = client.get(f"/api/runs/{run_id}/logs")
+    assert logs.status_code == 200 and logs.json()["files"][0]["tail"].startswith("hello")
+    assert client.get(f"/api/runs/{run_id}/metrics").status_code == 200
+    assert client.get(f"/api/runs/{run_id}/artifacts").status_code == 200
+    # invalid run_id guard
+    assert client.get("/api/runs/..%2F..%2Fetc/logs").status_code in (400, 404)
+

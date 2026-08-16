@@ -5,6 +5,8 @@ touch run state or artifacts directly (§1.2 Layer 3, design principle #8/#9).
 """
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -140,6 +142,11 @@ def create_app(
     convergence_service = ConvergenceService(store)
     report_service = ReportService(store, model_service)
 
+    def _guard_run_id(run_id: str) -> None:
+        if not re.fullmatch(r"[A-Za-z0-9_\-]+", run_id):
+            raise HTTPException(status_code=400, detail=f"invalid run_id: {run_id}")
+
+
     app = FastAPI(title="LocateFlow Control Plane", version=SERVICE_VERSION)
 
     @app.get("/api/health")
@@ -200,6 +207,138 @@ def create_app(
         except RunNotFoundError as exc:
             raise HTTPException(status_code=404, detail="run not found") from exc
 
+    @app.get("/api/settings")
+    def get_settings() -> dict:
+        import platform as _platform
+        import sys as _sys
+        return {
+            "service": "locateflow",
+            "version": SERVICE_VERSION,
+            "python": _sys.executable,
+            "python_version": _platform.python_version(),
+            "os": _platform.platform(),
+            "workspace": str(root),
+            "runtime_backend": runtime.backend,
+            "wsl_available": bool(getattr(runtime, "wsl_available", False)),
+            "wsl_distro": runtime.cfg.wsl_distro,
+            "runtime_mode": runtime.cfg.mode,
+            "reports_dir": str(root / "reports"),
+            "runs_dir": str(root / "runs"),
+            "models_dir": str(root / "models"),
+            "api_docs": "/docs",
+        }
+
+    @app.get("/api/projects/{project_id}")
+    def get_project(project_id: str) -> dict:
+        proj = index.get_project(project_id)
+        if proj is None:
+            raise HTTPException(status_code=404, detail="project not found")
+        proj["datasets"] = [d for d in index.list_datasets() if d.get("project_id") == project_id]
+        proj["runs"] = [r for r in run_service.list_runs() if r.get("project_id") == project_id]
+        return proj
+
+    @app.get("/api/datasets/{dataset_id}")
+    def get_dataset(dataset_id: str) -> dict:
+        versions = [d for d in index.list_datasets() if d.get("dataset_id") == dataset_id]
+        if not versions:
+            raise HTTPException(status_code=404, detail="dataset not found")
+        return {"dataset_id": dataset_id, "versions": versions, "latest": versions[-1]}
+
+    @app.get("/api/runs/{run_id}/logs")
+    def get_run_logs(run_id: str) -> dict:
+        _guard_run_id(run_id)
+        base = store.run_dir(run_id) / "logs"
+        if not base.is_dir():
+            raise HTTPException(status_code=404, detail="run logs not found")
+        files = []
+        for pth in sorted(base.rglob("*")):
+            if pth.is_file():
+                size = pth.stat().st_size
+                tail = pth.read_text(encoding="utf-8", errors="replace")[-6000:] if size else ""
+                files.append({"path": pth.relative_to(base).as_posix(), "size": size, "tail": tail})
+        return {"run_id": run_id, "logs_dir": str(base), "files": files}
+
+    @app.get("/api/runs/{run_id}/artifacts")
+    def get_run_artifacts(run_id: str) -> dict:
+        _guard_run_id(run_id)
+        base = store.run_dir(run_id) / "artifacts"
+        if not base.is_dir():
+            raise HTTPException(status_code=404, detail="run artifacts not found")
+        tree = []
+        for pth in sorted(base.rglob("*")):
+            rel = pth.relative_to(base).as_posix()
+            tree.append({"path": rel, "type": "dir" if pth.is_dir() else "file", "size": None if pth.is_dir() else pth.stat().st_size})
+        return {"run_id": run_id, "artifacts_dir": str(base), "tree": tree}
+
+    @app.get("/api/runs/{run_id}/metrics")
+    def get_run_metrics(run_id: str) -> dict:
+        _guard_run_id(run_id)
+        base = store.run_dir(run_id) / "metrics"
+        files = []
+        if base.is_dir():
+            for pth in sorted(base.glob("*.json")):
+                try:
+                    content = json.loads(pth.read_text(encoding="utf-8"))
+                except Exception:
+                    content = None
+                files.append({"name": pth.name, "content": content})
+        return {"run_id": run_id, "files": files}
+
+    @app.post("/api/runs/{run_id}/cancel")
+    def cancel_run(run_id: str) -> dict:
+        try:
+            return run_service.transition(run_id, "CANCELLED", note="cancelled from UI")
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except TransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/runs/{run_id}/retry")
+    def retry_run(run_id: str) -> dict:
+        try:
+            return run_service.transition(run_id, "QUEUED", note="retry from UI")
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except TransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/runs/{run_id}/rollback")
+    def rollback_run(run_id: str) -> dict:
+        try:
+            return run_service.transition(run_id, "ROLLED_BACK", note="rollback from UI")
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except TransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/runs/{run_id}/pause")
+    def pause_run(run_id: str) -> dict:
+        try:
+            cur = run_service.get(run_id)
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        if cur["state"] in ("WAITING_REVIEW", "REVIEWING"):
+            return {"run": cur, "note": "run is already paused at the review gate"}
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"cannot pause from state {cur['state']}: the synchronous scheduler "
+                "has no mid-stage interruption; the review gate is the natural pause "
+                "point, otherwise cancel the run"
+            ),
+        )
+
+    @app.post("/api/runs/{run_id}/resume")
+    def resume_run(run_id: str) -> dict:
+        try:
+            return run_service.start(run_id)
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except TransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except GpuBusyError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
     @app.get("/api/reviews/{run_id}")
     def get_review(run_id: str) -> dict:
         try:
@@ -216,6 +355,15 @@ def create_app(
     @app.post("/api/reports/generate")
     def generate_reports() -> dict:
         return report_service.generate()
+
+    @app.get("/api/reports")
+    def get_reports() -> dict:
+        base = root / "reports" / "platform"
+        out = {}
+        for name in ("progress_report", "result_report", "INDEX"):
+            p = base / f"{name}.md"
+            out[name] = p.read_text(encoding="utf-8") if p.exists() else None
+        return out
 
     @app.get("/api/models")
     def list_models(kind: str | None = None) -> list[dict]:

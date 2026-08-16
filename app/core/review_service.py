@@ -15,7 +15,7 @@ from app.core.run_service import RunNotFoundError
 from app.pipeline.stages.review import build_review_manifest
 from app.storage.artifact_store import ArtifactStore
 
-DECISION_VALUES = {"accept", "delete", "wrong_class", "add"}
+DECISION_VALUES = {"accept", "delete", "wrong_class", "add", "skip", "empty_image"}
 
 
 class ReviewError(ValueError):
@@ -97,6 +97,7 @@ class ReviewService:
             "notes": manifest["notes"],
             "decisions": decisions["decisions"],
             "missing": decisions["missing"],
+            "empty_images": decisions.get("empty_images", []),
             "progress": {"total_boxes": total, "reviewed_boxes": reviewed, "pending": total - reviewed},
             "queue": [im["image"] for im in queue],
         }
@@ -118,14 +119,26 @@ class ReviewService:
             box = payload.get("box")
             if not box or not all(k in box for k in ("x1", "y1", "x2", "y2")):
                 raise ReviewError("add decision requires box {x1,y1,x2,y2}")
-            data["missing"].append({"image": image, **{k: box[k] for k in ("x1", "y1", "x2", "y2")}})
+            entry = {"image": image, **{k: box[k] for k in ("x1", "y1", "x2", "y2")}}
+            if box.get("class"):
+                entry["class"] = box["class"]
+            data["missing"].append(entry)
+        elif decision == "empty_image":
+            # mark every teacher box on this image as deleted (GT effect: empty)
+            for b in im["boxes"]:
+                data["decisions"][str(b["id"])] = "delete"
+            empties = data.setdefault("empty_images", [])
+            if image not in empties:
+                empties.append(image)
         else:
             box_id = payload.get("box_id")
             if box_id is None:
-                raise ReviewError("box_id required for accept/delete/wrong_class")
+                raise ReviewError("box_id required for accept/delete/wrong_class/skip")
             boxes = im["boxes"]
             if not any(str(b["id"]) == str(box_id) for b in boxes):
                 raise ReviewError(f"box_id {box_id} not in image {image}")
             data["decisions"][str(box_id)] = decision
         self._save_decisions(run_id, data)
         return self.get_review(run_id)
+
+
