@@ -41,6 +41,27 @@ _STAGE_TYPES: dict[str, type[Stage]] = {
 }
 
 
+# Canonical pipeline order (PROJECT.md §1.12). Runs may select any ordered
+# subsequence (e.g. [EVALUATE] alone, or SAMPLE..BUILD_GT), but never reorder.
+_CANONICAL_ORDER: list[str] = [
+    "SAMPLE", "TEACHER_ANNOTATE", "CROSSCHECK", "REVIEW", "BUILD_GT",
+    "YOLO_TRAIN", "EVALUATE", "TEACHER_FEEDBACK", "TEACHER_TRAIN",
+]
+
+# Stage prerequisite map: stage -> [(producer_stage, config_key_fallback | None)].
+# config_key_fallback means the input can come from run config instead of the
+# producer stage's output. None means the producer MUST run in this same run
+# (the stage reads run-local artifacts, e.g. review worksheet / decisions).
+_STAGE_REQUIRES: dict[str, list[tuple[str, str | None]]] = {
+    "TEACHER_ANNOTATE": [("SAMPLE", "sample_dir")],
+    "CROSSCHECK": [("SAMPLE", "sample_dir")],
+    "REVIEW": [("CROSSCHECK", None)],
+    "BUILD_GT": [("REVIEW", None)],
+    "TEACHER_FEEDBACK": [("BUILD_GT", "gt_dir")],
+    "TEACHER_TRAIN": [("TEACHER_FEEDBACK", "recipe_path")],
+}
+
+
 class RunNotFoundError(KeyError):
     pass
 
@@ -62,6 +83,41 @@ class RunService:
                 seen = max(seen, int(m.group(1)))
         return f"iter_{seen + 1:04d}"
 
+    # ---- stage chain validation (PROJECT.md §1.12) ----
+    def _validate_stage_chain(self, stages: list[str], config: dict) -> None:
+        """Reject unknown stages, out-of-order chains, and missing prerequisites.
+
+        Skipping is allowed (any ordered subsequence); reordering or selecting a
+        stage without its producer (unless config provides the needed key) fails
+        fast with a clear message instead of a mid-run KeyError.
+        """
+        unknown = [s for s in stages if s not in _STAGE_TYPES]
+        if unknown:
+            raise ValueError(f"unknown stages: {unknown}")
+        order = {s: i for i, s in enumerate(_CANONICAL_ORDER)}
+        idxs = [order[s] for s in stages]
+        if idxs != sorted(idxs):
+            raise ValueError(
+                "stages 必须按规范顺序 SAMPLE → TEACHER_ANNOTATE → CROSSCHECK → "
+                "REVIEW → BUILD_GT → YOLO_TRAIN → EVALUATE → TEACHER_FEEDBACK → "
+                f"TEACHER_TRAIN；当前乱序: {stages}"
+            )
+        selected = set(stages)
+        # Power-user escape hatch: allow_loose_chain=true skips prerequisite
+        # checks (e.g. re-reviewing a run whose crosscheck artifacts already
+        # exist). Order is ALWAYS enforced.
+        if not config.get("allow_loose_chain"):
+            for s in stages:
+                for producer, key in _STAGE_REQUIRES.get(s, []):
+                    if producer in selected:
+                        continue
+                    if key and key in config:
+                        continue
+                    hint = f"（或由 config 提供 {key}）" if key else ""
+                    raise ValueError(
+                        f"阶段 {s} 需要前置阶段 {producer}{hint}，请先勾选 {producer} 或补充 config"
+                    )
+
     # ---- create ----
     def create_run(
         self,
@@ -73,9 +129,7 @@ class RunService:
         student_version: str | None = None,
         config: dict | None = None,
     ) -> dict:
-        unknown = [s for s in stages if s not in _STAGE_TYPES]
-        if unknown:
-            raise ValueError(f"unknown stages: {unknown}")
+        self._validate_stage_chain(stages, config or {})
         run_id = self._next_run_id()
         run_dir = self.store.run_dir(run_id)
         for sub in ("artifacts", "logs", "metrics", "decisions", "report"):
@@ -130,9 +184,7 @@ class RunService:
         run_meta = self._read_meta(run_id)
         state = self._read_state(run_id)
         final_stages = stages or run_meta["stages"]
-        unknown = [s for s in final_stages if s not in _STAGE_TYPES]
-        if unknown:
-            raise ValueError(f"unknown stages: {unknown}")
+        self._validate_stage_chain(final_stages, run_meta.get("config") or {})
 
         allowed = {
             RunState.CREATED.value,

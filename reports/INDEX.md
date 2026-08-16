@@ -22,6 +22,7 @@
 | 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估→反哺数据；P1 真实端到端 iter_0001 ✅；LoRA v1 待小步验证 | in-progress |
 | 12 | [12_runtime_strategy_wsl.md](./12_runtime_strategy_wsl.md) | 2026-08-16 | 运行时策略：WSL 优先 + 回退 | 评估收益（研究对齐/deepspeed/flash-attn）与风险（双环境//mnt/c/GPU 锁）；决策 WSL 优先 auto 回退；WSL envs 复用+新建，runtime.py 落地 | done |
 | 13 | [13_web_ui_console.md](./13_web_ui_console.md) | 2026-08-17 | 最终 Web UI：全流程闭环控制台 | 10 页面+审核工作台按 §1.29–1.31 落地（AntD+hash 路由）；Run Console 动作/Logs/Artifacts/Metrics；Review 缩放/图层/快捷键/全套决策；后端+14 端点；67 tests；浏览器级验证 | done |
+| 14 | [14_ui_bugfix_and_stage_chain_guard.md](./14_ui_bugfix_and_stage_chain_guard.md) | 2026-08-17 | UI 修复：画框缺失 + Runs 链路守卫 + 收缩溢出 | Review 画框根因=px() 少返 2 元素→strokeRect NaN；后端链路校验（乱序/缺前置 422 + allow_loose_chain 逃生舱）；中文标签/流程图/实时告警；Sider 折叠 logo 修复；73 tests | done |
 
 ## 维护规则
 
@@ -34,3 +35,4 @@
 
 - 工程侧阶段报告（本目录）依赖研究侧事实：`C:\Dev\locate_anything\reports\01–15 + INDEX.md`
 - 关键交叉引用：基线（locate_anything/15）、架构（/10）、YOLO（/09、/14）、复核（/12、/13、/15）、LoRA（/05、/06、/15）
+

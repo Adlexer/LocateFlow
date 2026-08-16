@@ -169,7 +169,7 @@ function ReviewWorkspace({ runId }: { runId: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const px = (v: number[]) => [v[0] * canvas.width, v[1] * canvas.height];
+    const px = (v: number[]) => [v[0] * canvas.width, v[1] * canvas.height, v[2] * canvas.width, v[3] * canvas.height];
     const drawBox = (xyxy: number[], color: string, dashed: boolean, lw = 3) => {
       const [x1, y1, x2, y2] = px(xyxy);
       ctx.strokeStyle = color;

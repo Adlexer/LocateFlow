@@ -96,3 +96,17 @@ def test_run_aux_endpoints(tmp_path):
     # invalid run_id guard
     assert client.get("/api/runs/..%2F..%2Fetc/logs").status_code in (400, 404)
 
+
+
+def test_create_run_rejects_reordered_stages_422(tmp_path):
+    client, _ = _client(tmp_path)
+    r = client.post("/api/runs", json={"project_id": "p", "stages": ["BUILD_GT", "SAMPLE"]})
+    assert r.status_code == 422
+    assert "乱序" in r.json()["detail"]
+
+
+def test_create_run_rejects_missing_prereq_422(tmp_path):
+    client, _ = _client(tmp_path)
+    r = client.post("/api/runs", json={"project_id": "p", "stages": ["REVIEW"]})
+    assert r.status_code == 422
+    assert "需要前置阶段 CROSSCHECK" in r.json()["detail"]

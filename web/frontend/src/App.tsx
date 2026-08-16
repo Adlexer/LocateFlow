@@ -56,6 +56,7 @@ const TITLES: Record<string, string> = {
 export default function App() {
   const seg = useHashRoute();
   const [health, setHealth] = useState<string>("…");
+  const [collapsed, setCollapsed] = useState(false);
   const top = seg[0] || "dashboard";
 
   useEffect(() => {
@@ -94,10 +95,21 @@ export default function App() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Layout.Sider theme="dark" width={216} collapsible breakpoint="lg">
-        <div style={{ color: "#fff", padding: "16px 20px", fontSize: 17, fontWeight: 700, letterSpacing: 0.5 }}>
-          LocateFlow
-          <div style={{ fontSize: 11, fontWeight: 400, opacity: 0.65, marginTop: 2 }}>Annotation Platform</div>
+      <Layout.Sider theme="dark" width={216} collapsible breakpoint="lg" collapsed={collapsed} onCollapse={setCollapsed}>
+        <div style={{
+          color: "#fff", height: 56, display: "flex", alignItems: "center",
+          justifyContent: collapsed ? "center" : "flex-start",
+          padding: collapsed ? 0 : "0 20px", fontSize: 17, fontWeight: 700,
+          letterSpacing: 0.5, overflow: "hidden", whiteSpace: "nowrap",
+        }}>
+          {collapsed ? (
+            <span style={{ fontSize: 15 }}>LF</span>
+          ) : (
+            <>
+              <span>LocateFlow</span>
+              <div style={{ fontSize: 11, fontWeight: 400, opacity: 0.65, marginTop: 2 }}>Annotation Platform</div>
+            </>
+          )}
         </div>
         <Menu
           theme="dark"
@@ -118,9 +130,11 @@ export default function App() {
             borderBottom: "1px solid #f0f0f0",
           }}
         >
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            {TITLES[top] ?? "LocateFlow"}
-          </Typography.Title>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Typography.Title level={4} ellipsis style={{ margin: 0 }}>
+              {TITLES[top] ?? "LocateFlow"}
+            </Typography.Title>
+          </div>
           <Tag color={healthColor}>control plane: {health}</Tag>
         </Layout.Header>
         <Layout.Content style={{ margin: 16 }}>

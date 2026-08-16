@@ -195,6 +195,8 @@ def create_app(
             return run_service.start(run_id, stages=body.stages if body else None)
         except RunNotFoundError as exc:
             raise HTTPException(status_code=404, detail="run not found") from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except TransitionError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         except GpuBusyError as exc:
