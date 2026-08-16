@@ -105,3 +105,12 @@ Human(Web UI) → Control Plane(Project/Dataset/Run/Review/Training/Model/Evalua
 
 - PROJECT.md：§1（全部）、§2、§4、§11
 - 研究报告：locate_anything reports/10（闭环设计）、09（YOLO 框架）
+---
+
+## 12. 运行时策略偏差注记（2026-08-16 用户指令）
+
+- 用户指令：**配合本地 conda 环境使用；非特殊情况不再涉及 WSL**。
+- 偏差：PROJECT.md §2.2/§2.3 原定 Teacher/YOLO 运行于 WSL；现收敛为本机 conda 环境 `locateflow`（Windows，C:\Conda\Envs\locateflow\python.exe，python 3.10）。
+- 依赖：requirements.txt（设计清单）+ requirements.lock.txt（精确锁定）；学生 ultralytics 8.4.118 / torch 2.9.0+cu130；教师 transformers 4.57.1 / peft 0.12.0。
+- 例外：deepspeed（教师 LoRA 训练）在 Windows 官方支持有限，如确需按特殊场景另行评估；flash-attn 在 Windows 无轮子，教师推理回退 sdpa/eager。
+- 平台自身依赖仍与运行时隔离（requirements.txt 注释分节），但物理上同环境共存，属工程取舍。

@@ -17,17 +17,17 @@ data/ models/ runs/ reports/ index/   Artifact Store（Filesystem=事实源，SQ
 tests/          单元/集成测试
 ```
 
-## 快速开始（Windows）
+## 快速开始（Windows，本地 conda —— 非特殊情况不使用 WSL）
 
 ```powershell
-# 1) 创建虚拟环境并安装依赖
-powershell -ExecutionPolicy Bypass -File .\scripts\setup_env.ps1
+# 1) 创建 conda 环境 locateflow（python 3.10）并安装依赖（含 torch cu130，约 3GB）
+powershell -ExecutionPolicy Bypass -File .\scripts\setup_conda.ps1 -Dev
 # 2) 启动平台（默认 127.0.0.1:8767）
 .\run_platform.ps1
-# 若 8767 被复核服务占用：$env:LF_PORT=8768; .\run_platform.ps1  （或 .\run_platform.ps1 -Port 8768）
+# 若 8767 被复核服务占用：.\run_platform.ps1 -Port 8768
 ```
 
-WSL 侧：`bash scripts/setup_env.sh` → `LF_PORT=8768 bash run_platform.sh`。
+依赖管理：`requirements.txt`（设计清单）+ `requirements.lock.txt`（精确锁定）。学生（ultralytics）与教师（transformers/peft）运行时均在本机 conda 环境 `locateflow` 内。
 
 ## 端口约定
 

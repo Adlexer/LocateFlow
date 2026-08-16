@@ -1,0 +1,46 @@
+# =====================================================================
+# LocateFlow Annotation Platform — 依赖清单（设计 v1）
+# 环境：conda env `locateflow` / Python 3.10 / Windows 本机（非 WSL）
+#
+# 设计原则：
+#   1) 平台核心（Control Plane / Storage / API）不直接依赖
+#      torch / transformers / ultralytics（PROJECT.md §2.2）
+#   2) 因"非特殊情况不使用 WSL"，学生/教师运行时收敛进同一本机
+#      conda 环境（与 PROJECT.md §2.2 的运行时隔离做工程取舍，见 reports/01 偏差注记）
+#   3) 版本以研究侧验证基线为准：
+#      - torch 2.9.0+cu130（本机 5060 Ti / sm_120 / CUDA 13.0 已验证可运行）
+#      - transformers 4.57.1 / peft 0.12.0 / ultralytics 8.4.118（WSL 研究验证版本）
+#
+# 安装步骤（Windows PowerShell）：
+#   conda create -n locateflow python=3.10 -y
+#   pip install torch==2.9.0+cu130 torchvision==0.24.0+cu130 `
+#       --index-url https://download.pytorch.org/whl/cu130
+#   pip install -r requirements.txt
+# 或直接：powershell -ExecutionPolicy Bypass -File .\scripts\setup_conda.ps1
+# =====================================================================
+
+# ---------- 平台核心（Layer 0-3） ----------
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+pydantic-settings>=2.2
+
+# ---------- 学生运行时（YOLO26s / ultralytics，本机推理/训练） ----------
+torch==2.9.0+cu130
+torchvision==0.24.0+cu130
+ultralytics==8.4.118
+numpy>=1.26,<3
+Pillow>=10.0
+opencv-python>=4.9
+
+# ---------- 教师运行时（LocateAnything ~3.83B：标注推理 + LoRA 反哺） ----------
+transformers==4.57.1
+accelerate>=1.0
+peft==0.12.0
+sentencepiece>=0.2.0
+
+# deepspeed：Windows 官方支持有限，教师 LoRA 训练如确需请按特殊场景
+# 另行安装（deepspeed==0.15.4），默认不纳入本清单
+
+# ---------- 工具 ----------
+pyyaml>=6.0

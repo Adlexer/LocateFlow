@@ -93,3 +93,15 @@ LocateFlow 是本地视觉数据闭环平台，不是：
 - 工程规范：`PROJECT.md`（§0 基线、§7 路线图、§8 迁移、§9 立即任务）
 - 研究事实：`C:\Dev\locate_anything\reports\`（01–15 + INDEX）
 - 状态维护：根目录 `progress_report.md`（进行到哪）、`result_report.md`（已确认成果）
+---
+
+## 8. 基线更新（2026-08-16 晚：200 图独立人工 GT 完成）
+
+| 模型 | P | R | F1 | 说明 |
+|---|---|---|---|---|
+| 教师（LocateAnything） | 0.570 | 0.938 | 0.709 | 高召回、低精度（误检+类别混淆） |
+| YOLO v3（碎片合并） | 0.684 | 0.871 | 0.766 | **首次在独立人工 GT 上超越教师** |
+
+- 独立测试 GT：200 图 / 209 框（+3 漏检框，apply_review 口径 212）；空图 24 张
+- 人工修正率：151/344 ≈ 43.9%（delete 135 + wrong_class 13 + missing add 3）
+- 教师反哺数据集已生成（train 234 / val 12，293 框，recipe.json 为 Windows 路径）

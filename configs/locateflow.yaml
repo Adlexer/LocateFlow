@@ -7,3 +7,10 @@ storage:
   sqlite: index/locateflow.sqlite
 execution:
   gpu_concurrency: 1   # RTX 5060 Ti 16GB：教师训练/推理、YOLO 训练不可并发 (PROJECT.md §1.14-1.15)
+runtime:
+  policy: local_conda_windows   # 用户指令 2026-08-16：非特殊情况不使用 WSL
+  conda_env: locateflow
+  python: C:\Conda\Envs\locateflow\python.exe
+  teacher_env: locateflow       # transformers 4.57.1 / peft 0.12.0（LocateAnything 标注+LoRA）
+  student_env: locateflow       # ultralytics 8.4.118 / torch 2.9.0+cu130
+  yoloconfig_dir: index/ultralytics   # ultralytics 设置目录（避免写 AppData\Roaming）

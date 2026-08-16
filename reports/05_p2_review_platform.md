@@ -64,3 +64,11 @@
 
 - PROJECT.md：§1.7–1.9、§1.21、§1.30、§1.32、§7 P2、§9
 - 研究报告：locate_anything reports/12、13、15（复核工件与统计）
+---
+
+## 9. 数据里程碑（2026-08-16：200 图人工复核完成）
+
+- 复核裁决：344 教师框 → accept 196 / wrong_class 13 / delete 135；漏检补框 3（missing）
+- 独立测试 GT：200 图 / 212 框（scooter 125 / bicycle 87）；空图 24 张（背景负样本）
+- 产物：`C:\Data\datasets\elevator_test_gt`（含 gt_summary.json）；评审工件 `outputs\elevator_review_test\`
+- 平台 Review UI 仍为 P2 待建；本轮复核为研究侧 reviewer.html 完成（Golden Workflow 数据验收）

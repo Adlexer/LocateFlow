@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 00–10（阶段基线）
 - 定位：PROJECT.md §8 迁移计划 + §9 立即任务；工程落地的"第一条真实闭环"
-- 状态：in-progress（设计完成；**200 图人工复核待用户执行**，完成后生成独立测试 GT）
+- 状态：in-progress（200 图复核已完成；独立 GT + 评估 + 教师反哺数据已生成；教师 LoRA v1 训练待本地 conda 环境 deepspeed 评估后执行）
 
 ---
 
@@ -88,3 +88,18 @@ Teacher LoRA v1（train_lora.sh → teacher_tw_v1）
 
 - PROJECT.md：§7、§8、§9、§10-F
 - 研究报告：locate_anything reports/10、11、13、14、15
+---
+
+## 8. 立即任务进度（2026-08-16）
+
+| 步骤 | 状态 | 结果 |
+|---|---|---|
+| 200 图人工复核 | ✅ | accept 196 / wrong_class 13 / delete 135 / missing 3 |
+| Independent GT | ✅ | 200 图 / 212 框（scooter 125 / bicycle 87），空图 24 |
+| Evaluate YOLO v3 | ✅ | F1 0.766（P 0.684 / R 0.871） |
+| Evaluate Teacher | ✅ | F1 0.709（P 0.570 / R 0.938） |
+| Teacher feedback dataset | ✅ | train 234 / val 12（293 框），recipe.json Windows 路径 |
+| Teacher LoRA v1 | ⏳ | 待本地 conda 环境 deepspeed/训练链路评估（Windows 支持有限） |
+
+- 运行时：全部改用本地 conda 环境 `locateflow`（C:\Conda\Envs\locateflow\python.exe），非特殊情况不涉及 WSL
+- 下一轮：用反哺后教师重标注 2K 修正 → v4（可选，reports/15 §4）

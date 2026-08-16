@@ -33,6 +33,6 @@ index/*
 !runs/.gitkeep
 !index/.gitkeep
 
-# OS
+Ultralytics/\nindex/ultralytics/\n\n# OS
 Thumbs.db
 .DS_Store
