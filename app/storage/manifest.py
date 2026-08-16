@@ -49,6 +49,7 @@ class DatasetManifest(BaseModel):
     version: str
     project_id: str
     parent: Optional[ParentRef] = None
-    purpose: str  # training | review | independent_test | ...
+    purpose: str  # training | review | independent_test | gt_training | ...
+    data_root: Optional[str] = None  # absolute data dir this version points to
     classes: List[ClassDef]
     images: List[ImageEntry] = Field(default_factory=list)

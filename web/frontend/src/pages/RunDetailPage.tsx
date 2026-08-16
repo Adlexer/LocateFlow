@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  App, Button, Card, Descriptions, Popconfirm, Progress, Select, Skeleton, Space, Tabs, Tag, Typography,
+  App, Button, Card, Descriptions, Form, Input, Modal, Popconfirm, Progress, Select, Skeleton, Space, Tabs, Tag, Typography,
 } from "antd";
 import {
-  PauseCircleOutlined, PlayCircleOutlined, ReloadOutlined, RollbackOutlined, StopOutlined,
+  DatabaseOutlined, PauseCircleOutlined, PlayCircleOutlined, ReloadOutlined, RollbackOutlined, StopOutlined,
 } from "@ant-design/icons";
 import { api, Run } from "../api";
 import { href } from "../router";
@@ -47,6 +47,8 @@ export default function RunDetailPage({ runId }: { runId: string }) {
   const [logPath, setLogPath] = useState<string>("");
   const [artifacts, setArtifacts] = useState<{ path: string; type: string; size: number | null }[]>([]);
   const [metrics, setMetrics] = useState<{ name: string; content: unknown }[]>([]);
+  const [promoteOpen, setPromoteOpen] = useState(false);
+  const [promoteForm] = Form.useForm();
 
   const reload = useCallback(() => {
     api<Run>("GET", "/api/runs/" + encodeURIComponent(runId)).then(setRun).catch((e) => setErr(String(e)));
@@ -68,6 +70,27 @@ export default function RunDetailPage({ runId }: { runId: string }) {
   const act = (label: string, path: string) => {
     api<Run>("POST", path)
       .then((updated) => { message.success(label + " 成功 → " + updated.state); reload(); })
+      .catch((e) => { message.error(String(e)); setErr(String(e)); });
+  };
+
+  // ---- 反哺：注册为数据集版本（Q2/Q3 闭环） ----
+  const gtReady = run?.stage_results?.BUILD_GT?.status === "EXECUTED";
+  const openPromote = () => {
+    const dv = run?.dataset_version;
+    const m = dv ? /^(.+?)_v\d+$/.exec(dv) : null;
+    const base = m ? m[1] : "elevator_tw";
+    promoteForm.setFieldsValue({ dataset_id: base + "_gt", version: "v1", purpose: "gt_training" });
+    setPromoteOpen(true);
+  };
+  const submitPromote = () => {
+    const v = promoteForm.getFieldsValue();
+    api<any>("POST", "/api/runs/" + runId + "/promote-gt", {
+      dataset_id: v.dataset_id, version: v.version, purpose: v.purpose,
+    })
+      .then((res) => {
+        message.success("已注册数据集 " + res.dataset_id + "/" + res.version + "（" + res.images + " 图 / " + res.boxes + " 框）");
+        setPromoteOpen(false);
+      })
       .catch((e) => { message.error(String(e)); setErr(String(e)); });
   };
 
@@ -194,6 +217,9 @@ export default function RunDetailPage({ runId }: { runId: string }) {
         {run.stages.includes("REVIEW") && (
           <Button type="primary" ghost href={href("review", runId)}>进入审核（Review）</Button>
         )}
+        {gtReady && (
+          <Button icon={<DatabaseOutlined />} onClick={openPromote}>注册为数据集（反哺）</Button>
+        )}
       </Space>
 
       <Card size="small" title="元信息" style={{ marginBottom: 16 }}>
@@ -244,6 +270,29 @@ export default function RunDetailPage({ runId }: { runId: string }) {
       <Card size="small" title="运行产物（Logs / Artifacts / Metrics / Report）">
         <Tabs items={tabs} />
       </Card>
+
+      <Modal
+        title="注册为数据集版本（反哺）"
+        open={promoteOpen}
+        onOk={submitPromote}
+        onCancel={() => setPromoteOpen(false)}
+        okText="注册"
+      >
+        <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
+          把本 run 的 BUILD_GT 真值标注（<code>artifacts/gt/</code>）注册为版本化数据集，下游训练/评估可直接引用。
+        </Typography.Paragraph>
+        <Form form={promoteForm} layout="vertical">
+          <Form.Item name="dataset_id" label="dataset_id" rules={[{ required: true }]}>
+            <Input placeholder="如 elevator_tw_gt" />
+          </Form.Item>
+          <Form.Item name="version" label="version" rules={[{ required: true }]}>
+            <Input style={{ width: 120 }} placeholder="v1" />
+          </Form.Item>
+          <Form.Item name="purpose" label="purpose" rules={[{ required: true }]}>
+            <Select options={["gt_training", "training", "review", "independent_test"].map((p) => ({ value: p, label: p }))} />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 }

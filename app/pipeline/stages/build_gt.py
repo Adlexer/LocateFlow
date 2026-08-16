@@ -47,4 +47,20 @@ class BuildGTStage(Stage):
                 f"build_gt failed (rc={proc.returncode}):\n"
                 f"{proc.stdout[-2000:]}\n{proc.stderr[-2000:]}"
             )
-        return {"gt_dir": str(out)}
+        classes = ["electric scooter", "bicycle"]
+        classes_txt = out / "classes.txt"
+        if classes_txt.exists():
+            classes = [ln.strip() for ln in classes_txt.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        data_yaml = {
+            "path": str(out).replace("\\", "/"),
+            "train": str(out).replace("\\", "/"),
+            "val": str(out).replace("\\", "/"),
+            "nc": len(classes),
+            "names": classes,
+        }
+        (out / "data.yaml").write_text(
+            "path: " + data_yaml["path"] + "\ntrain: " + data_yaml["train"] + "\nval: " + data_yaml["val"]
+            + "\nnc: " + str(data_yaml["nc"]) + "\nnames: " + str(classes) + "\n",
+            encoding="utf-8",
+        )
+        return {"gt_dir": str(out), "gt_data_yaml": str(out / "data.yaml")}

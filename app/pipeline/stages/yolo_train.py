@@ -11,6 +11,22 @@ from pathlib import Path
 from app.pipeline.stages.base import Stage
 
 
+def resolve_data_yaml(inputs: dict) -> str:
+    """data_yaml from config, else from the run-local BUILD_GT output (data.yaml)."""
+    data_yaml = inputs.get("data_yaml")
+    if not data_yaml:
+        gt = inputs.get("gt_dir")
+        if gt:
+            cand = Path(gt) / "data.yaml"
+            if cand.exists():
+                data_yaml = str(cand)
+    if not data_yaml:
+        raise FileNotFoundError(
+            "YOLO_TRAIN 需要 config.data_yaml（或先跑 BUILD_GT 生成 run 内 GT 的 data.yaml）"
+        )
+    return data_yaml
+
+
 class YOLOTrainStage(Stage):
     name = "YOLO_TRAIN"
     needs_gpu = True
@@ -24,7 +40,7 @@ class YOLOTrainStage(Stage):
         name = inputs.get("name", self.run_dir.name)
         args = [
             self.runtime.path(str(script)),
-            "--data", self.runtime.path(str(inputs["data_yaml"])),
+            "--data", self.runtime.path(resolve_data_yaml(inputs)),
             "--project", self.runtime.path(str(project)),
             "--name", name,
             "--weights", self.runtime.path(inputs.get("weights", weights_default)),

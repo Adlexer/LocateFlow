@@ -15,6 +15,7 @@ Not Finished（平台 v1.0.0 已发布；科学迭代持续：教师 LoRA 正式
 - [2026-08-17] **LocateFlow v1.0.0 发布**：17 项能力审计✅、§6.3 E2E 冒烟 PASS（iter_0012）、§6.4 复现 v3 mAP50 0.995、验收 A–F 满足、数据集版本链注册、版本固化
 - [2026-08-17] **最终 Web UI 闭环交付（reports/13）**：10 页面+Review 工作台+Run Console（AntD+hash 路由）；后端+14 端点；67 tests；浏览器级验证通过
 - [2026-08-17] **UI 修复轮（reports/14）**：Review 画框（px 4 元素）、Runs 链路守卫（乱序/缺前置 422+逃生舱）+ 引导、Sider 折叠溢出；73 tests
+- [2026-08-17] **数据闭环（reports/15）**：数据集选择器、GT 一键反哺注册版本、YOLO_TRAIN 自动接线、任务 config 模板；75 tests
 
 ---
 
@@ -39,4 +40,5 @@ Not Finished（平台 v1.0.0 已发布；科学迭代持续：教师 LoRA 正式
 ## Suggestions
 
 -
+
 

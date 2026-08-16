@@ -37,3 +37,18 @@ def test_sample_stage_idempotent_skip(tmp_path):
     assert stage.run(inputs).status == StageStatus.SKIPPED  # fingerprint match
     # changing an input invalidates the fingerprint -> re-execute
     assert stage.run({**inputs, "count": 4}).status == StageStatus.EXECUTED
+
+def test_yolo_train_resolve_data_yaml_defaults_to_gt(tmp_path):
+    from app.pipeline.stages.yolo_train import resolve_data_yaml
+
+    gt = tmp_path / "gt"
+    gt.mkdir()
+    (gt / "data.yaml").write_text("path: gt\n", encoding="utf-8")
+    # config missing data_yaml -> falls back to BUILD_GT output
+    assert resolve_data_yaml({"gt_dir": str(gt)}) == str(gt / "data.yaml")
+    # explicit config wins
+    assert resolve_data_yaml({"gt_dir": str(gt), "data_yaml": "C:/custom/data.yaml"}) == "C:/custom/data.yaml"
+    # no gt, no config -> clear error
+    import pytest
+    with pytest.raises(FileNotFoundError, match="data_yaml"):
+        resolve_data_yaml({})

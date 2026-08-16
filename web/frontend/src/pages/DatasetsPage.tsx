@@ -27,6 +27,7 @@ export default function DatasetsPage() {
       version: v.version,
       project_id: v.project_id || null,
       purpose: v.purpose,
+      data_root: v.data_root || null,
       classes,
       images: [],
     })
@@ -40,6 +41,7 @@ export default function DatasetsPage() {
     { title: "Purpose", dataIndex: "purpose" },
     { title: "Project", dataIndex: "project_id", render: (v: string | null) => (v ? <a href={href("projects", v)}>{v}</a> : "-") },
     { title: "SHA256", dataIndex: "sha256", render: (v: string | null) => (v ? <Typography.Text code style={{ fontSize: 11 }}>{v.slice(0, 12)}…</Typography.Text> : "-") },
+    { title: "Data root", dataIndex: "data_root", render: (v: string | null) => (v ? <Typography.Text style={{ fontSize: 11 }}>{v}</Typography.Text> : "-") },
     { title: "Manifest", dataIndex: "manifest_path", render: (v: string) => <Typography.Text style={{ fontSize: 11 }}>{v}</Typography.Text> },
   ];
 
@@ -54,6 +56,7 @@ export default function DatasetsPage() {
         <Form.Item name="version" initialValue="v1" rules={[{ required: true }]}><Input placeholder="version" style={{ width: 80 }} /></Form.Item>
         <Form.Item name="project_id" initialValue="elevator_two_wheel"><Input placeholder="project_id" style={{ width: 160 }} /></Form.Item>
         <Form.Item name="purpose" initialValue="training"><Input placeholder="purpose" style={{ width: 110 }} /></Form.Item>
+        <Form.Item name="data_root" initialValue="C:/Data/datasets/"><Input placeholder="data_root（数据目录绝对路径）" style={{ width: 280 }} /></Form.Item>
         <Form.Item name="classes" initialValue='[{"id":0,"name":"electric scooter"},{"id":1,"name":"bicycle"}]'>
           <Input.TextArea placeholder="classes JSON" style={{ width: 300 }} rows={1} />
         </Form.Item>

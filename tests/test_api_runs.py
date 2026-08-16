@@ -110,3 +110,41 @@ def test_create_run_rejects_missing_prereq_422(tmp_path):
     r = client.post("/api/runs", json={"project_id": "p", "stages": ["REVIEW"]})
     assert r.status_code == 422
     assert "需要前置阶段 CROSSCHECK" in r.json()["detail"]
+
+
+def test_promote_gt_registers_dataset_version(tmp_path):
+    client, store = _client(tmp_path)
+    # create a run and fabricate BUILD_GT artifacts
+    r = client.post("/api/runs", json={
+        "project_id": "elevator_two_wheel",
+        "dataset_version": "tw_hgt_v1",
+        "stages": ["REVIEW"],
+        "config": {"allow_loose_chain": True},
+    })
+    run_id = r.json()["id"]
+    gt = store.run_dir(run_id) / "artifacts" / "gt"
+    gt.mkdir(parents=True)
+    (gt / "classes.txt").write_text("electric scooter\nbicycle\n", encoding="utf-8")
+    (gt / "a.jpg").write_bytes(b"fake")
+    (gt / "a.txt").write_text("0 0.5 0.5 0.4 0.4\n1 0.2 0.2 0.1 0.1\n", encoding="utf-8")
+    (gt / "gt_summary.json").write_text('{"gt_boxes": 2}', encoding="utf-8")
+    # register a parent dataset so run.dataset_version resolves
+    client.post("/api/datasets", json={
+        "dataset_id": "tw_hgt", "version": "v1", "project_id": "elevator_two_wheel",
+        "purpose": "gt_training", "classes": [], "images": [],
+    })
+    resp = client.post(f"/api/runs/{run_id}/promote-gt", json={
+        "dataset_id": "tw_hgt_gt", "version": "v1", "purpose": "gt_training",
+    })
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["images"] == 1 and body["boxes"] == 2
+    assert body["parent"] == {"dataset_id": "tw_hgt", "version": "v1"}
+    # manifest persisted with data_root + image inventory
+    manifest_path = body["manifest_path"]
+    import json as _json
+    m = _json.loads(open(manifest_path, encoding="utf-8").read())
+    assert m["data_root"].endswith("artifacts" + "\\" + "gt") or m["data_root"].endswith("/gt")
+    assert len(m["images"]) == 1 and len(m["images"][0]["annotations"]) == 2
+    # now visible via datasets list
+    assert client.get("/api/datasets").json()

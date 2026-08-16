@@ -25,7 +25,7 @@ from app.core.state_machine import TransitionError
 from app.execution.runtime import Runtime
 from app.execution.scheduler import GpuBusyError, Scheduler
 from app.storage.artifact_store import ArtifactStore
-from app.storage.manifest import ClassDef, DatasetManifest
+from app.storage.manifest import AnnotationEntry, ClassDef, DatasetManifest, ImageEntry, ParentRef
 from app.storage.sqlite_index import SqliteIndex
 
 SERVICE_VERSION = "1.0.0"
@@ -58,6 +58,13 @@ class ReviewDecision(BaseModel):
 
 class RunStart(BaseModel):
     stages: list[str] | None = None
+
+
+class PromoteGt(BaseModel):
+    dataset_id: str
+    version: str = "v1"
+    purpose: str = "gt_training"
+    parent: dict | None = None
 
 
 class RunCreate(BaseModel):
@@ -169,7 +176,13 @@ def create_app(
 
     @app.get("/api/datasets")
     def list_datasets() -> list[dict]:
-        return index.list_datasets()
+        rows = index.list_datasets()
+        for r in rows:
+            try:
+                r["data_root"] = store.read_manifest(r["dataset_id"], r["version"]).data_root
+            except Exception:
+                r["data_root"] = None
+        return rows
 
     @app.get("/api/runs")
     def list_runs() -> list[dict]:
@@ -438,6 +451,109 @@ def create_app(
             str(path),
         )
         return {"dataset_id": manifest.dataset_id, "version": manifest.version, "manifest_path": str(path)}
+
+    @app.post("/api/runs/{run_id}/promote-gt")
+    def promote_gt(run_id: str, body: PromoteGt) -> dict:
+        """反哺：把 run 内 BUILD_GT 产出的真值标注注册为新数据集版本（Q2/Q3 闭环）。"""
+        _guard_run_id(run_id)
+        run_dir = store.run_dir(run_id)
+        if not (run_dir / "run.json").exists():
+            raise HTTPException(status_code=404, detail="run not found")
+        gt_dir = run_dir / "artifacts" / "gt"
+        if not gt_dir.is_dir():
+            raise HTTPException(
+                status_code=409, detail="run 尚无 GT 产物（需先执行 BUILD_GT 阶段）"
+            )
+        meta = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+
+        classes = ["electric scooter", "bicycle"]
+        classes_txt = gt_dir / "classes.txt"
+        if classes_txt.exists():
+            classes = [
+                ln.strip()
+                for ln in classes_txt.read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            ]
+
+        # parent: explicit, else derive from run.dataset_version matching a registered dataset
+        parent = body.parent
+        if not parent:
+            dv = meta.get("dataset_version")
+            if dv:
+                for d in index.list_datasets():
+                    if f"{d['dataset_id']}_{d['version']}" == dv:
+                        parent = {"dataset_id": d["dataset_id"], "version": d["version"]}
+                        break
+
+        def _img_size(img_path: Path) -> tuple[int, int]:
+            try:
+                from PIL import Image as _PIL
+                with _PIL.open(img_path) as im:
+                    return im.width, im.height
+            except Exception:
+                return 0, 0
+
+        images = []
+        total_boxes = 0
+        for img in sorted(gt_dir.iterdir()):
+            if img.suffix.lower() not in {".jpg", ".jpeg", ".png", ".bmp", ".webp"}:
+                continue
+            txt = img.with_suffix(".txt")
+            anns = []
+            if txt.exists():
+                for line in txt.read_text(encoding="utf-8").splitlines():
+                    parts = line.split()
+                    if len(parts) < 5:
+                        continue
+                    cid = int(float(parts[0]))
+                    cx, cy, w, h = (float(v) for v in parts[1:5])
+                    anns.append(
+                        AnnotationEntry(
+                            id=f"{img.name}:{cid}",
+                            source="human",
+                            class_id=cid,
+                            bbox=[cx, cy, w, h],
+                        )
+                    )
+            w, h = _img_size(img)
+            images.append(
+                ImageEntry(
+                    id=f"{run_id}:{img.name}",
+                    path=str(img),
+                    width=w,
+                    height=h,
+                    annotations=anns,
+                )
+            )
+            total_boxes += len(anns)
+
+        manifest = DatasetManifest(
+            dataset_id=body.dataset_id,
+            version=body.version,
+            project_id=meta.get("project_id", "unknown"),
+            parent=ParentRef(**parent) if parent else None,
+            purpose=body.purpose,
+            classes=[ClassDef(id=i, name=name) for i, name in enumerate(classes)],
+            data_root=str(gt_dir),
+            images=images,
+        )
+        path = store.write_manifest(manifest)
+        index.upsert_dataset(
+            manifest.dataset_id,
+            manifest.version,
+            manifest.project_id,
+            manifest.purpose,
+            store.sha256_file(path),
+            str(path),
+        )
+        return {
+            "dataset_id": manifest.dataset_id,
+            "version": manifest.version,
+            "manifest_path": str(path),
+            "images": len(images),
+            "boxes": total_boxes,
+            "parent": manifest.parent.model_dump() if manifest.parent else None,
+        }
 
     dist_dir = root / "web" / "frontend" / "dist"
     assets_dir = dist_dir / "assets"

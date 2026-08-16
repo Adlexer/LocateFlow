@@ -36,6 +36,7 @@ export interface Dataset {
   purpose: string;
   sha256?: string | null;
   manifest_path: string;
+  data_root?: string | null;
 }
 
 export interface Convergence {
