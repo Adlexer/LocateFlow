@@ -11,7 +11,7 @@
 | 00 | [00_overview_and_baseline.md](./00_overview_and_baseline.md) | 2026-08-16 | 项目总览与事实基线 | 定位=本地视觉数据闭环平台；两轮车 2 类域；基线=教师 F1 0.751、学生 v3 mAP50 0.995、200 图一致率 55.2% | done |
 | 01 | [01_architecture_baseline.md](./01_architecture_baseline.md) | 2026-08-16 | 六层架构 / 核心实体 / 调度 | 六层架构冻结：Filesystem=事实源、SQLite=索引；GPU workload 必须走 Execution Engine；Run=可复现边界 | done |
 | 02 | [02_data_governance.md](./02_data_governance.md) | 2026-08-16 | 数据治理 / Manifest / GT | Manifest=数据事实源；Review=Decision Log→GT；GT 与伪标签严格分离；不可变 + SHA256 + 审计 | done |
-| 03 | [03_p0_platform_skeleton.md](./03_p0_platform_skeleton.md) | 2026-08-16 | P0 平台骨架 | app/web/storage + FastAPI/React/SQLite/launcher；验收=localhost:8767 可访问 | pending |
+| 03 | [03_p0_platform_skeleton.md](./03_p0_platform_skeleton.md) | 2026-08-16 | P0 平台骨架 | 骨架+domain/storage/API+launcher+17 tests 已交付（f0e5b64）；平台在 8768 运行验证；8767 验收待复核完成后接管 | in-progress |
 | 04 | [04_p1_run_engine.md](./04_p1_run_engine.md) | 2026-08-16 | P1 Run Engine | Run 状态机 + Job Scheduler + GPU Lock + Stage Adapter；验收=sample→teacher→crosscheck 一键运行 | pending |
 | 05 | [05_p2_review_platform.md](./05_p2_review_platform.md) | 2026-08-16 | P2 审核平台 | Review UI + Decision API + 冲突/碎片检测 + GT Builder；验收=200 图/343 框可完整人工审核 | pending |
 | 06 | [06_p3_student_training.md](./06_p3_student_training.md) | 2026-08-16 | P3 学生训练 | YOLO 训练/评估 Stage + Student Registry；验收=复现 v3 mAP50≈0.995 | pending |

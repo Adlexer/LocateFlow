@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 01/02（架构与数据治理基准）
 - 定位：PROJECT.md §7 P0；打通"浏览器可访问"的第一块里程碑
-- 状态：pending（未开始）
+- 状态：in-progress（2026-08-16 已交付骨架/API/测试/launcher；验收端口 8767 当前被复核服务占用，待复核完成后接管）
 
 ---
 
@@ -63,3 +63,24 @@
 
 - PROJECT.md：§1.2、§1.27、§1.29、§1.40、§2、§4、§7 P0
 - 研究报告：locate_anything reports/15（8767 复核器先例）
+## 12. 当前进度（2026-08-16 首轮交付）
+
+- ✅ 仓库骨架：git init + 首次提交 `f0e5b64`（60 文件）；目录布局按 PROJECT.md §1.40；.gitignore（数据/模型/run/索引不入库）
+- ✅ 工程文件：pyproject.toml（fastapi/uvicorn/pydantic + dev: pytest/httpx）、configs/locateflow.yaml、README.md
+- ✅ app/core（Layer 0，纯 Python）：enums.py（RunState/StageName/SourceType/DecisionType/ReasonType/ModelState/JobState）、entities.py（Project/Run/Model/GT/Decision…）、state_machine.py（§1.11 状态机）
+- ✅ app/storage（Layer 1）：manifest.py（Manifest Schema v1.0，bbox 归一化校验）、artifact_store.py（布局 + 不可变版本 + SHA256）、sqlite_index.py（索引 + reindex）
+- ✅ app/api（Layer 3）：FastAPI Control Plane——`/api/health`、`/api/projects`(GET/POST)、`/api/datasets`(GET/POST)、`/` Dashboard 占位
+- ✅ web/frontend：Vite + React + TS 源码骨架（src/App.tsx 调 /api；npm install 后 dev/build）
+- ✅ launcher：run_platform.ps1（Windows）、run_platform.sh（WSL）、scripts/setup_env.{ps1,sh}（venv 隔离，不装 torch/transformers/ultralytics）
+- ✅ 测试：17 passed（manifest / artifact_store / state_machine / api）
+- ✅ 运行验证：平台服务已在 127.0.0.1:8768 运行（8767 被复核服务占用）；health=ok、Dashboard 200、注册项目 elevator_two_wheel 成功
+
+### 待办（进入 P1 前）
+
+- [ ] P0 正式验收：复核完成后平台接管 8767（`run_platform.ps1` 默认端口）
+- [ ] 前端 `npm install && npm run build` 联调（需网络；不阻塞 P1）
+- [ ] 注册研究期数据集 Manifest（elevator_tw v1/v3、independent_test_v1）到平台索引
+
+### 说明
+
+- 端口冲突处理：复核服务（research reviewer）占用 8767；平台默认 8767，临时用 `-Port 8768` 或 `LF_PORT=8768` 避开，复核完成后平台接管 8767（与 P0 验收一致）。
