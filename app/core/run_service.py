@@ -21,6 +21,8 @@ from app.pipeline.stages.build_gt import BuildGTStage
 from app.pipeline.stages.crosscheck import CrossCheckStage
 from app.pipeline.stages.evaluate import EvaluateStage
 from app.pipeline.stages.review import ReviewStage
+from app.pipeline.stages.teacher_feedback import TeacherFeedbackStage
+from app.pipeline.stages.teacher_train import TeacherTrainStage
 from app.pipeline.stages.yolo_train import YOLOTrainStage
 from app.pipeline.stages.sample import SampleStage
 from app.pipeline.stages.teacher_annotate import TeacherAnnotateStage
@@ -34,6 +36,8 @@ _STAGE_TYPES: dict[str, type[Stage]] = {
     "BUILD_GT": BuildGTStage,
     "YOLO_TRAIN": YOLOTrainStage,
     "EVALUATE": EvaluateStage,
+    "TEACHER_FEEDBACK": TeacherFeedbackStage,
+    "TEACHER_TRAIN": TeacherTrainStage,
 }
 
 

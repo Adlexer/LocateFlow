@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 06（P3 Student Training）
 - 定位：PROJECT.md §7 P4；把研究期 LoRA 预研与反哺管线接入平台，形成"更准教师 → 更少人工修正"的飞轮
-- 状态：pending（未开始）
+- 状态：in-progress（2026-08-17 核心达成：Feedback/Train Stage + Teacher Registry + Regression Gate；真实 LoRA-vs-base 回归评估待跑）
 
 ---
 
@@ -63,3 +63,15 @@
 
 - PROJECT.md：§1.16、§1.19、§1.24–1.25、§2.3、§7 P4
 - 研究报告：locate_anything reports/05、06、13、15
+---
+
+## 9. 平台 P4 进度（2026-08-17）
+
+- ✅ TeacherFeedbackStage：GT → LoRA 数据集（yolo_txt_to_manifest + build_train_jsonl 适配器；recipe 路径按后端归一化）；iter_0008 在 tw_hgt（320 图/293 框）上产出 train 234 / val 12 / recipe
+- ✅ TeacherTrainStage：train_lora.sh 适配器（bash，WSL locate_anything_sft + deepSpeed；MODEL_PATH 指向 ~/data/models/LocateAnything-3B）；iter_0009 微训练 3 steps 成功（loss 1.5618），产出全量 LoRA checkpoint（2 分片 + checkpoint-3 + done.txt）
+- ✅ Teacher Registry：ModelService kind=teacher（models/teachers/，不可变 + history）；API register/promote/rollback
+- ✅ Regression Gate（§1.25）：teacher 提升到 VALIDATED+ 必须记录 PASSED regression；门禁实测：未记录→阻断，记录后→放行；rollback 仅限 ACTIVE→previous VALIDATED
+- ✅ 生命周期验证：locateanything_tw_v1 CANDIDATE→VALIDATED→RELEASED→ACTIVE→回滚 VALIDATED（history 完整）
+- ✅ 测试 55 passed
+- ⏳ 真实回归评估（LoRA vs base 在独立 GT 上 F1/IoU 对比）待跑——当前 regression 记录为占位标记，真实使用前必须重跑 gate
+- 已修复：train_lora.sh 尾部 tokenizer 恢复段 MAX_SEQ 未传入 python 的 bug（工程仓库副本）

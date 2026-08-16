@@ -226,6 +226,14 @@ def create_app(
         except ModelError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
+    @app.post("/api/models/{model_id}/regression")
+    def regression_model(model_id: str, kind: str = "student", body: dict | None = None) -> dict:
+        payload = body or {}
+        try:
+            return model_service.record_regression(model_id, kind, bool(payload.get("passed")), payload.get("detail") or {})
+        except ModelError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
     @app.post("/api/models/{model_id}/promote")
     def promote_model(model_id: str, kind: str = "student") -> dict:
         try:

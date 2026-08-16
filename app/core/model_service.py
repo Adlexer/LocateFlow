@@ -89,12 +89,34 @@ class ModelService:
         )
         return rec
 
+    def record_regression(self, model_id: str, kind: str, passed: bool, detail: dict) -> dict:
+        rec = self.get(model_id, kind)
+        rec["regression"] = {
+            "passed": bool(passed), "detail": detail,
+            "ts": datetime.now(timezone.utc).isoformat(),
+        }
+        self._path(kind, model_id).write_text(
+            json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return rec
+
     def promote(self, model_id: str, kind: str = "student", note: str = "") -> dict:
         rec = self.get(model_id, kind)
         cur = ModelState(rec["state"])
         if cur not in _PROMOTE_CHAIN:
             raise ModelError(f"cannot promote from {cur.value}")
-        return self._set_state(kind, model_id, _PROMOTE_CHAIN[cur], note)
+        target = _PROMOTE_CHAIN[cur]
+        # regression gate applies when promoting a teacher into VALIDATED+
+        if (
+            kind == "teacher"
+            and target in (ModelState.VALIDATED, ModelState.RELEASED, ModelState.ACTIVE)
+            and not rec.get("regression", {}).get("passed")
+        ):
+            raise ModelError(
+                "teacher promotion to VALIDATED+ requires a PASSED regression gate "
+                "(POST /api/models/{id}/regression first, PROJECT.md §1.25)"
+            )
+        return self._set_state(kind, model_id, target, note)
 
     def rollback(self, model_id: str, kind: str = "student", note: str = "") -> dict:
         rec = self.get(model_id, kind)

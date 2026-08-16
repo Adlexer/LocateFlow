@@ -213,7 +213,7 @@ fi
 # The training script bakes tokenizer.model_max_length = max_seq (e.g. 2048), which caps
 # inference on large images (1080p needs ~2700+ tokens). Restore the base model's value.
 if [[ -f "$OUTPUT_DIR/tokenizer_config.json" && -f "$MODEL_PATH/tokenizer_config.json" ]]; then
-    OUTPUT_DIR="$OUTPUT_DIR" MODEL_PATH="$MODEL_PATH" "$ENV_PY" - <<'PY'
+    OUTPUT_DIR="$OUTPUT_DIR" MODEL_PATH="$MODEL_PATH" MAX_SEQ="$MAX_SEQ" "$ENV_PY" - <<'PY'
 import json, os
 out = os.path.join(os.environ["OUTPUT_DIR"], "tokenizer_config.json")
 base = os.path.join(os.environ["MODEL_PATH"], "tokenizer_config.json")
@@ -227,7 +227,7 @@ if target:
     if d.get("model_max_length") != target:
         d["model_max_length"] = target
         json.dump(d, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-        print(f"[train] restored tokenizer model_max_length -> {target} (was baked to {MAX_SEQ} by training)")
+        print(f"[train] restored tokenizer model_max_length -> {target} (was baked to {os.environ.get('MAX_SEQ', '?')} by training)")
 PY
 fi
 echo "[train] training done. Checkpoints: $OUTPUT_DIR  | watch: bash scripts/train/train_watch.sh $OUTPUT_DIR"

@@ -120,3 +120,27 @@ class Runtime:
         if self.backend == "wsl":
             return to_wsl_path(p)
         return p
+
+    def bash_cmd(self, env: dict | None, *args: str) -> list[str]:
+        """Run an arbitrary bash command in the WSL backend (env inline).
+
+        Used for bash launchers (e.g. train_lora.sh) that are WSL-only
+        (deepspeed). Raises if the active backend is not WSL.
+        """
+        if self.backend != "wsl":
+            raise RuntimeError(
+                "bash launchers require the WSL backend "
+                "(teacher LoRA training needs deepspeed, reports/12)"
+            )
+        prefix = " ".join(f"{k}={_sh_quote(v)}" for k, v in (env or {}).items())
+        body = " ".join(_sh_quote(a) for a in args)
+        inner = f"{prefix} {body}" if prefix else body
+        return [
+            self.cfg.wsl_exe,
+            "-d",
+            self.cfg.wsl_distro,
+            "--",
+            "bash",
+            "-lc",
+            inner,
+        ]
