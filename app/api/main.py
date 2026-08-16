@@ -9,8 +9,15 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from fastapi import HTTPException
+
+from app.core.run_service import RunNotFoundError, RunService
+from app.core.state_machine import TransitionError
+from app.execution.runtime import Runtime
+from app.execution.scheduler import GpuBusyError, Scheduler
 from app.storage.artifact_store import ArtifactStore
 from app.storage.manifest import ClassDef, DatasetManifest
 from app.storage.sqlite_index import SqliteIndex
@@ -23,6 +30,15 @@ class ProjectCreate(BaseModel):
     name: str
     classes: list[ClassDef] = Field(default_factory=list)
     description: str = ""
+
+
+class RunCreate(BaseModel):
+    project_id: str
+    stages: list[str] = Field(default_factory=lambda: ["SAMPLE", "TEACHER_ANNOTATE", "CROSSCHECK"])
+    dataset_version: str | None = None
+    teacher_version: str | None = None
+    student_version: str | None = None
+    config: dict = Field(default_factory=dict)
 
 
 def _dashboard_html() -> str:
@@ -80,10 +96,19 @@ async function get(url) { const r = await fetch(url); if (!r.ok) throw new Error
 """
 
 
-def create_app(store: ArtifactStore | None = None, index: SqliteIndex | None = None) -> FastAPI:
+def create_app(
+    store: ArtifactStore | None = None,
+    index: SqliteIndex | None = None,
+    runtime: Runtime | None = None,
+    scheduler: Scheduler | None = None,
+    run_service: RunService | None = None,
+) -> FastAPI:
     root = Path.cwd()
     store = store or ArtifactStore(root)
     index = index or SqliteIndex(root / "index" / "locateflow.sqlite")
+    runtime = runtime or Runtime()
+    scheduler = scheduler or Scheduler(root / "index" / "gpu.lock")
+    run_service = run_service or RunService(store, runtime, scheduler)
 
     app = FastAPI(title="LocateFlow Control Plane", version=SERVICE_VERSION)
 
@@ -109,6 +134,42 @@ def create_app(store: ArtifactStore | None = None, index: SqliteIndex | None = N
     def list_datasets() -> list[dict]:
         return index.list_datasets()
 
+    @app.get("/api/runs")
+    def list_runs() -> list[dict]:
+        return run_service.list_runs()
+
+    @app.post("/api/runs", status_code=201)
+    def create_run(body: RunCreate) -> dict:
+        try:
+            return run_service.create_run(
+                body.project_id,
+                stages=body.stages,
+                dataset_version=body.dataset_version,
+                teacher_version=body.teacher_version,
+                student_version=body.student_version,
+                config=body.config,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    @app.post("/api/runs/{run_id}/start")
+    def start_run(run_id: str) -> dict:
+        try:
+            return run_service.start(run_id)
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except TransitionError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except GpuBusyError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/runs/{run_id}")
+    def get_run(run_id: str) -> dict:
+        try:
+            return run_service.get(run_id)
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+
     @app.post("/api/datasets", status_code=201)
     def create_dataset(manifest: DatasetManifest) -> dict:
         path = store.write_manifest(manifest)
@@ -122,9 +183,18 @@ def create_app(store: ArtifactStore | None = None, index: SqliteIndex | None = N
         )
         return {"dataset_id": manifest.dataset_id, "version": manifest.version, "manifest_path": str(path)}
 
+    dist_dir = root / "web" / "frontend" / "dist"
+    assets_dir = dist_dir / "assets"
+
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def dashboard() -> str:
+        idx = dist_dir / "index.html"
+        if idx.exists():
+            return idx.read_text(encoding="utf-8")
         return _dashboard_html()
+
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
 
     return app
 

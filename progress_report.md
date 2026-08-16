@@ -8,36 +8,35 @@ LocateFlow Annotation Platform（工程落地项目，自 locate_anything 研究
 
 ## Current Status
 
-Running（独立测试 GT 评估完成：v3 F1 0.766 > 教师 0.709；运行时策略落定 WSL 优先 + 回退——WSL envs 复用 locate_anything_sft/yolo、新建 locateflow，平台 Runtime 抽象 auto 探测双端 23/23 通过）
+Running（P0 验收达成 8767 + 前端联调；P1 Run Engine 核心落地并真实端到端验证 iter_0001 COMPLETED（WSL 分派）；下一步按阶段推进 P2 Review 与 P3 训练）
 
 ---
 
 ## Completed
 
 - reports/ 阶段报告体系（00–12 + INDEX），UTF-8 无 BOM，无乱码
-- 200 图复核 → 独立测试 GT 212 框（scooter 125 / bicycle 87，空图 24）
-- 独立 GT 评估：教师 F1 0.709（P 0.570/R 0.938）；YOLO v3 F1 0.766（P 0.684/R 0.871）；人工修正率 43.9%
-- 教师反哺数据：tw_hgt 320 图/293 框 → train 234 / val 12 / recipe.json（Windows 路径）
-- 本地 conda 环境 locateflow（Windows）：torch 2.9.0+cu130 / ultralytics 8.4.118 / transformers 4.57.1 / peft 0.12.0；requirements.txt + lock + setup_conda.ps1
-- WSL 运行时策略落地（reports/12）：复用 locate_anything_sft / yolo（版本验证通过）；新建 WSL locateflow 平台环境（fastapi 0.141.1）
-- 平台 Runtime 抽象：app/execution/runtime.py（WSL 探测 + auto 回退 + 分派命令构造）；测试 23/23（Windows conda 与 WSL 双端通过）
-- P0 平台骨架（f0e5b64）：domain/storage/api/前端/launcher；conda 环境 8768 运行验证
+- 200 图复核 → 独立测试 GT 212 框；评估 v3 F1 0.766 > 教师 0.709；修正率 43.9%
+- 教师反哺数据 train 234 / val 12；本地 conda locateflow（Windows）+ requirements.txt/lock；WSL envs 复用+新建 + runtime.py（reports/12）
+- **P0 验收达成**：平台接管 127.0.0.1:8767（health/Dashboard/API）；前端 npm install+build，Dashboard 含 Runs；研究 scripts（75）+ Eagle/Embodied 迁入自包含
+- **P1 Run Engine**：Scheduler+GPU Lock（跨边界文件锁）、Stage 基座（fingerprint 幂等）、Sample/TeacherAnnotate/CrossCheck Adapter、Run 持久化 + API（create/start/status）
+- **真实端到端**：iter_0001（10 图切片）SAMPLE→TEACHER_ANNOTATE（WSL ~27s）→CROSSCHECK（WSL v3）COMPLETED；SAMPLE 幂等 SKIPPED；crosscheck 真实产物（agree 7/mismatch 4/teacher_only 4/yolo_only 3）
+- 测试 38 passed（含 scheduler/stages/run_service/api_runs）
 
 ---
 
 ## In Progress
 
-- 教师 LoRA v1 训练链路（WSL deepSpeed 可用，待 GT 量/训练方案确认）
-- P0 收尾：平台接管 8767 验收；前端 npm install + build
-- P1 Run Engine（用 Runtime 抽象分派真实 GPU 任务）
+- P2 Review Platform（REVIEW/BUILD_GT 阶段 + Review UI/Decision API）——下一步
+- P3 Student Training（YOLOTrain/Evaluate Stage + Student Registry）
+- 教师 LoRA v1 小步验证（WSL deepSpeed）
 
 ---
 
 ## Next Step
 
-1. P1 Run Engine：TeacherAnnotateStage / YOLOTrainStage 经 Runtime 抽象分派到 WSL（fallback Windows）
-2. P0 正式验收（8767 接管）
-3. 教师 LoRA v1：WSL locate_anything_sft + deepspeed 小步验证（50–150 steps）
+1. P2：ReviewStage/BuildGTStage Adapter + Review API + 200 图复核队列接入
+2. P3：YOLOTrainStage 经 Runtime 分派 WSL 训练/评估 + Student Registry
+3. 教师 LoRA v1 小步验证（50–150 steps，WSL locate_anything_sft）
 
 ---
 
@@ -46,24 +45,26 @@ Running（独立测试 GT 评估完成：v3 F1 0.766 > 教师 0.709；运行时�
 - [2026-08-16 22:34] 这是一个从locate anything研究项目中拆分出来的工程落地项目，具体实现参照PROJECT.md，结合locate anything研究项目相关报告和事实。项目需要同步在./reports/下生成阶段性报告，以00_xxx~99_xxx为格式进行排序。注意报告生成可能的乱码。
 - [2026-08-16 22:xx] 并行处理，给我这边发起相应服务，我来完成人工复核。
 - [2026-08-16 23:xx] 人工审核结果已落盘。项目再注意：1.注意需要配合本地conda环境使用 2.非特殊情况不再涉及wsl
-- [2026-08-16 23:28] 新建conda环境，从头设计安装依赖：项目最终产出requirement.txt
-- [2026-08-16 23:28] 可以评估一下使能wsl相关收益和风险：你不能保证项目迁移之后每台机器都能开启wsl。但是退一步来说，本项目本身不具备推广性质，仅作为本地自用生产力工具，我觉得可以改成wsl支持，必要时候回退windows conda。对应的，你需要在wsl上也建立或者复用conda环境。
+- [2026-08-16 23:xx] 新建conda环境，从头设计安装依赖：项目最终产出requirement.txt
+- [2026-08-16 23:xx] 可以评估一下使能wsl相关收益和风险：……我同意改为 wsl 支持，必要时候回退 windows conda。对应的，你需要在 wsl 上也建立或者复用conda环境。
+- [2026-08-16 23:47] 按照你的计划推进，没有重大阻塞或者决策项之前不需要停下询问。
 
 ---
 
 ## Timeline
 
-- [2026-08-16 23:28] 评估 WSL 收益/风险并落盘 reports/12；策略修订为 WSL 优先 + Windows conda 回退
-- [2026-08-16 23:28] WSL 环境：复用 locate_anything_sft / yolo（版本与 CUDA 实测）；新建 locateflow 平台环境（fastapi 0.141.1）
-- [2026-08-16 23:28] 平台 Runtime 抽象 app/execution/runtime.py + 测试；Windows conda 与 WSL 双端 23/23 通过；auto 探测 backend=wsl
-- [2026-08-16 23:28] 文档同步：configs/locateflow.yaml 环境矩阵、README、reports/01 §12.1、INDEX 行 12
+- [2026-08-16 23:47] P0 验收：平台接管 8767；前端 npm install + build + Runs 展示
+- [2026-08-16 23:47] 研究 scripts + Eagle/Embodied 迁入工程仓库（自包含）
+- [2026-08-16 23:47] P1 实现：Scheduler/GPU Lock、Stage 基座+三 Stage、RunService、runs API；修复 WSL 子进程 utf-8 解码、教师模型默认路径
+- [2026-08-16 23:47] 真实端到端 iter_0001 COMPLETED（SAMPLE 幂等 SKIP + 教师/交叉校验 WSL 分派）
+- [2026-08-16 23:47] 测试 38 passed；文档/报告更新
 
 ---
 
 ## Notes
 
 - 事实基线：教师 F1 0.709 / v3 F1 0.766（200 图独立 GT）；v3 mAP50 0.995（12 图 val）
-- 运行时矩阵：WSL teacher=locate_anything_sft / student=yolo / platform=locateflow；Windows 回退全角色 locateflow
+- 运行时：WSL teacher=locate_anything_sft / student=yolo / platform=locateflow；Windows 回退全角色 locateflow
+- 端口：8767=平台（P0 验收）；5173=Vite dev
+- 平台进程：uvicorn session（PID 28824 @ 8767，conda env）
 - 编码约定：reports/ 统一 UTF-8（无 BOM）
-- 端口：8767=复核服务（可停后平台接管）；8768=平台当前验证；5173=Vite dev
-- 进程：复核服务 PID 15484；平台 PID 33896（Windows conda, 8768）；WSL 会话已按技能规范 disconnect

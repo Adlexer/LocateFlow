@@ -1,0 +1,18 @@
+{
+  "state": "COMPLETED",
+  "stage_results": {
+    "SAMPLE": {
+      "status": "EXECUTED",
+      "error": null,
+      "outputs": {
+        "sample_dir": "C:\\Dev\\LocateFlow-Annotation-Platform\\.pytest_tmp\\test_start_completes_sample_ru0\\store\\runs\\iter_0001\\artifacts\\sample",
+        "images": [
+          "i2.jpg",
+          "i0.jpg"
+        ],
+        "count": 2
+      }
+    }
+  },
+  "updated_at": "2026-08-16T15:47:21.334620+00:00"
+}

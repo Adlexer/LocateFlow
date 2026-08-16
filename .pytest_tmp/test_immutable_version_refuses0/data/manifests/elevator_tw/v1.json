@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "elevator_tw",
+  "version": "v1",
+  "project_id": "elevator_two_wheel",
+  "parent": null,
+  "purpose": "training",
+  "classes": [
+    {
+      "id": 0,
+      "name": "scooter"
+    },
+    {
+      "id": 1,
+      "name": "bicycle"
+    }
+  ],
+  "images": []
+}

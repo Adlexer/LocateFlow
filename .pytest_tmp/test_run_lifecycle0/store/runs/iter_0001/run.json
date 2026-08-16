@@ -1,0 +1,16 @@
+{
+  "id": "iter_0001",
+  "project_id": "elevator_two_wheel",
+  "dataset_version": null,
+  "teacher_version": null,
+  "student_version": null,
+  "stages": [
+    "SAMPLE"
+  ],
+  "config": {
+    "source_dir": "C:\\Dev\\LocateFlow-Annotation-Platform\\.pytest_tmp\\test_run_lifecycle0\\pool",
+    "count": 2,
+    "seed": 7
+  },
+  "created_at": "2026-08-16T15:47:21.176726+00:00"
+}

@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 03（P0 骨架）
 - 定位：PROJECT.md §7 P1；执行层落地，跑通"一键 Run"
-- 状态：pending（未开始）
+- 状态：in-progress（2026-08-16 核心引擎落地并真实端到端验证；REVIEW/BUILD_GT 等后续阶段随 P2/P3 接入）
 
 ---
 
@@ -64,3 +64,16 @@
 
 - PROJECT.md：§1.10–1.15、§1.28、§6、§7 P1、§8、§9
 - 研究报告：locate_anything reports/12、13、14、15（cross_check / 采样 / 分歧统计）
+---
+
+## 9. 当前进度（2026-08-16）
+
+- ✅ Job Scheduler + GPU Lock：`app/execution/scheduler.py`（文件锁 index/gpu.lock，跨 Windows↔WSL 边界权威；GPU concurrency=1）
+- ✅ Stage 基座：`app/pipeline/stages/base.py`（fingerprint=SHA256(inputs+config)，幂等 SKIP）；SampleStage / TeacherAnnotateStage / CrossCheckStage（Adapter 包装研究脚本，经 Runtime 分派 WSL，回退 Windows conda）
+- ✅ Run 持久化：runs/<id>/{run.json,state.json,artifacts/}；状态机接线（CREATED→QUEUED→RUNNING→COMPLETED/FAILED）
+- ✅ Control Plane API：POST /api/runs、POST /api/runs/{id}/start、GET /api/runs(/{id})
+- ✅ 真实端到端验证（iter_0001，10 图切片）：SAMPLE→TEACHER_ANNOTATE（WSL locate_anything_sft，~27s）→CROSSCHECK（WSL yolo v3）→ **COMPLETED**；重跑时 SAMPLE 幂等 SKIPPED
+  - crosscheck 真实产物：10 图 / 教师 15 框 / YOLO 14 框；agree 7 / class_mismatch 4 / teacher_only 4 / yolo_only 3
+- ✅ 测试 38 passed（scheduler/stages/run_service/api_runs）
+- ⏳ 待接阶段：REVIEW/BUILD_GT（P2）、YOLOTrain/Evaluate（P3）、TeacherFeedback（P4）
+- 已知修复：WSL 子进程输出按 utf-8 解码（Windows gbk 默认解码会崩）；教师模型默认路径 ~/data/models/LocateAnything-3B

@@ -14,10 +14,19 @@ interface DatasetRow {
   manifest_path: string;
 }
 
+interface RunRow {
+  id: string;
+  project_id: string;
+  state: string;
+  stages: string[];
+  stage_results?: Record<string, { status: string; error?: string }>;
+}
+
 export default function App() {
   const [health, setHealth] = useState<string>("loading");
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [datasets, setDatasets] = useState<DatasetRow[]>([]);
+  const [runs, setRuns] = useState<RunRow[]>([]);
 
   useEffect(() => {
     fetch("/api/health")
@@ -32,7 +41,19 @@ export default function App() {
       .then((r) => r.json())
       .then(setDatasets)
       .catch(() => setDatasets([]));
+    fetch("/api/runs")
+      .then((r) => r.json())
+      .then(setRuns)
+      .catch(() => setRuns([]));
   }, []);
+
+  const startRun = (id: string) =>
+    fetch(`/api/runs/${id}/start`, { method: "POST" })
+      .then((r) => r.json())
+      .then((updated) =>
+        setRuns((prev) => prev.map((x) => (x.id === id ? { ...x, ...updated } : x)))
+      )
+      .catch(() => alert("start failed"));
 
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", padding: 24 }}>
@@ -48,6 +69,22 @@ export default function App() {
             <li key={p.id}>
               <code>{p.id}</code> — {p.name} (
               {p.classes.map((c) => c.name).join(", ")})
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Runs</h2>
+      {runs.length === 0 ? (
+        <p>（暂无 Run）</p>
+      ) : (
+        <ul>
+          {runs.map((run) => (
+            <li key={run.id}>
+              <code>{run.id}</code> — {run.state} [{run.stages.join(", ")}]{" "}
+              {run.state !== "COMPLETED" && run.state !== "RUNNING" && (
+                <button onClick={() => startRun(run.id)}>start</button>
+              )}
             </li>
           ))}
         </ul>

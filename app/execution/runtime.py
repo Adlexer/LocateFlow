@@ -23,6 +23,14 @@ def _sh_quote(s: str) -> str:
     return "'" + s.replace("'", "'\\''") + "'"
 
 
+def to_wsl_path(p: str) -> str:
+    """Translate a Windows path (C:\\...) to a WSL /mnt/c/... path."""
+    s = p.replace("\\", "/")
+    if len(s) > 2 and s[1] == ":":
+        return "/mnt/" + s[0].lower() + s[2:]
+    return s
+
+
 @dataclass
 class RuntimeConfig:
     mode: str = "auto"  # auto | wsl | windows
@@ -106,3 +114,9 @@ class Runtime:
                 inner,
             ]
         return [self.cfg.windows_python, *args]
+
+    def path(self, p: str) -> str:
+        """Return `p` in the active backend's filesystem semantics."""
+        if self.backend == "wsl":
+            return to_wsl_path(p)
+        return p

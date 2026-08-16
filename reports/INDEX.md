@@ -11,15 +11,15 @@
 | 00 | [00_overview_and_baseline.md](./00_overview_and_baseline.md) | 2026-08-16 | 项目总览与事实基线 | 定位=本地视觉数据闭环平台；两轮车 2 类域；基线更新=200 图独立 GT 教师 F1 0.709、v3 F1 0.766 | done |
 | 01 | [01_architecture_baseline.md](./01_architecture_baseline.md) | 2026-08-16 | 六层架构 / 核心实体 / 调度 | 六层架构冻结：Filesystem=事实源、SQLite=索引；GPU workload 走 Execution Engine；运行时策略=本地 conda、非 WSL（§12 偏差注记） | done |
 | 02 | [02_data_governance.md](./02_data_governance.md) | 2026-08-16 | 数据治理 / Manifest / GT | Manifest=数据事实源；Review=Decision Log→GT；GT 与伪标签严格分离；不可变 + SHA256 + 审计 | done |
-| 03 | [03_p0_platform_skeleton.md](./03_p0_platform_skeleton.md) | 2026-08-16 | P0 平台骨架 | 骨架+domain/storage/API+launcher+17 tests 已交付（f0e5b64）；平台在 8768 运行验证；8767 验收待复核完成后接管 | in-progress |
-| 04 | [04_p1_run_engine.md](./04_p1_run_engine.md) | 2026-08-16 | P1 Run Engine | Run 状态机 + Job Scheduler + GPU Lock + Stage Adapter；验收=sample→teacher→crosscheck 一键运行 | pending |
+| 03 | [03_p0_platform_skeleton.md](./03_p0_platform_skeleton.md) | 2026-08-16 | P0 平台骨架 | ✅ 验收达成：8767 可访问；前端 build 联调；研究 scripts+Eagle 迁入自包含；38 tests | done |
+| 04 | [04_p1_run_engine.md](./04_p1_run_engine.md) | 2026-08-16 | P1 Run Engine | ✅ 核心落地+真实端到端 iter_0001（SAMPLE→TEACHER_ANNOTATE→CROSSCHECK，WSL）COMPLETED；幂等 SKIP；38 tests；REVIEW/训练阶段待 P2/P3 | in-progress |
 | 05 | [05_p2_review_platform.md](./05_p2_review_platform.md) | 2026-08-16 | P2 审核平台 | 数据里程碑✅：200 图复核完成→独立 GT 212 框（空图 24）；Review UI/API 待建 | in-progress |
 | 06 | [06_p3_student_training.md](./06_p3_student_training.md) | 2026-08-16 | P3 学生训练 | 独立 200 图 GT 评估✅：v3 F1 0.766 > 教师 0.709；平台训练 Stage/Registry 待建 | in-progress |
 | 07 | [07_p4_teacher_feedback.md](./07_p4_teacher_feedback.md) | 2026-08-16 | P4 教师反馈 | GT→LoRA→候选→回归→promote；验收=teacher_tw_v1 可注册/评估/promote/rollback | pending |
 | 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 收敛判定=修正率<5% 且一致率>95%（≥500 框、连续 2 轮）；真实指标=修正率 43.9%、一致率 55.2%→NOT_CONVERGED | pending |
 | 09 | [09_p6_agent_integration.md](./09_p6_agent_integration.md) | 2026-08-16 | P6 Agent 集成 | skill=API 客户端；Agent 不直接修改 Artifact；验收=Agent 走 API 推进 Run | pending |
 | 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | v1.0 全能力清单 + 验收准则 A–F（体验/可复现/可靠/治理/Agent 独立/历史兼容） | pending |
-| 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估（v3 0.766/教师 0.709）→反哺数据（train234/val12）；LoRA v1 待训练链路 | in-progress |
+| 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估→反哺数据；P1 真实端到端 iter_0001 ✅；LoRA v1 待小步验证 | in-progress |
 | 12 | [12_runtime_strategy_wsl.md](./12_runtime_strategy_wsl.md) | 2026-08-16 | 运行时策略：WSL 优先 + 回退 | 评估收益（研究对齐/deepspeed/flash-attn）与风险（双环境//mnt/c/GPU 锁）；决策 WSL 优先 auto 回退；WSL envs 复用+新建，runtime.py 落地 | done |
 
 ## 维护规则

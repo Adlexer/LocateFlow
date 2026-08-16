@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 01/02（架构与数据治理基准）
 - 定位：PROJECT.md §7 P0；打通"浏览器可访问"的第一块里程碑
-- 状态：in-progress（2026-08-16 已交付骨架/API/测试/launcher；验收端口 8767 当前被复核服务占用，待复核完成后接管）
+- 状态：done（2026-08-16 验收达成：127.0.0.1:8767 可访问，前端构建联调完成）
 
 ---
 
@@ -84,3 +84,12 @@
 ### 说明
 
 - 端口冲突处理：复核服务（research reviewer）占用 8767；平台默认 8767，临时用 `-Port 8768` 或 `LF_PORT=8768` 避开，复核完成后平台接管 8767（与 P0 验收一致）。
+---
+
+## 13. 验收达成（2026-08-16）
+
+- ✅ **localhost:8767 可访问**：平台已接管 8767（复核服务停止），health/Dashboard/API 正常
+- ✅ 前端：npm install + build（Vite+React+TS），Dashboard 含 Projects/Datasets/Runs；静态资产由 FastAPI 托管
+- ✅ 自包含：研究 scripts（annotation/elevator/loop/yolo/train/eval/infer，75 文件）+ Eagle/Embodied（教师运行时源码，4.1MB）迁移入仓
+- ✅ 测试 38 passed
+- P0 全部产物达成 → 进入 P1（见 reports/04）

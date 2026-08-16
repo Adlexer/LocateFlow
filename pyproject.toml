@@ -25,3 +25,5 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# 本地执行上下文对 %TEMP%\pytest-of-* 存在 ACL 残留时，basetemp 移到仓库内；禁用 cacheprovider 避免 .pytest_cache 写入失败
+addopts = "--basetemp=.pytest_tmp -p no:cacheprovider"

@@ -1,0 +1,11 @@
+{
+  "fingerprint": "0f1b7098461a63062226da18465105bdec8a5567adb2d5b813597ebd24ad05c9",
+  "outputs": {
+    "sample_dir": "C:\\Dev\\LocateFlow-Annotation-Platform\\.pytest_tmp\\test_start_completes_sample_ru0\\store\\runs\\iter_0001\\artifacts\\sample",
+    "images": [
+      "i2.jpg",
+      "i0.jpg"
+    ],
+    "count": 2
+  }
+}

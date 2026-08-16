@@ -103,3 +103,10 @@ Teacher LoRA v1（train_lora.sh → teacher_tw_v1）
 
 - 运行时：全部改用本地 conda 环境 `locateflow`（C:\Conda\Envs\locateflow\python.exe），非特殊情况不涉及 WSL
 - 下一轮：用反哺后教师重标注 2K 修正 → v4（可选，reports/15 §4）
+---
+
+## 9. 平台验证（2026-08-16）
+
+- P0 验收达成（8767 可访问，前端联调）；P1 Run Engine 真实端到端：iter_0001（10 图切片，SAMPLE→TEACHER_ANNOTATE→CROSSCHECK，WSL 分派）COMPLETED
+- 研究 scripts + Eagle 已迁入工程仓库（自包含）；运行时 WSL 优先 + Windows conda 回退（reports/12）
+- 教师反哺数据与独立 GT 已就绪；教师 LoRA v1 待训练链路小步验证
