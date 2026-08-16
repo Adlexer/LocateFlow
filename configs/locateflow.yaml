@@ -1,0 +1,9 @@
+# LocateFlow platform config (Phase P0 skeleton; defaults are in code)
+server:
+  host: 127.0.0.1
+  port: 8767        # 平台默认端口；复核服务（research reviewer）当前占用 8767 时用 LF_PORT 覆盖
+storage:
+  root: .           # 仓库根目录 = Artifact Store 根
+  sqlite: index/locateflow.sqlite
+execution:
+  gpu_concurrency: 1   # RTX 5060 Ti 16GB：教师训练/推理、YOLO 训练不可并发 (PROJECT.md §1.14-1.15)

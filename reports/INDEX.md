@@ -1,0 +1,34 @@
+# Reports Index
+
+项目：LocateFlow Annotation Platform（自 locate_anything 研究项目拆分的工程落地项目）
+规则：每份阶段报告落盘时同步更新本索引；一句话结论只写关键产出/结论；状态取值 done / in-progress / pending
+编码约定：所有报告统一 UTF-8（无 BOM）写入，禁止 GBK/ANSI；若发现中文乱码或替换符，立即检查写入编码并重写
+
+## 索引
+
+| # | 文件 | 日期 | 阶段/主题 | 一句话结论 | 状态 |
+|---|------|------|-----------|-----------|------|
+| 00 | [00_overview_and_baseline.md](./00_overview_and_baseline.md) | 2026-08-16 | 项目总览与事实基线 | 定位=本地视觉数据闭环平台；两轮车 2 类域；基线=教师 F1 0.751、学生 v3 mAP50 0.995、200 图一致率 55.2% | done |
+| 01 | [01_architecture_baseline.md](./01_architecture_baseline.md) | 2026-08-16 | 六层架构 / 核心实体 / 调度 | 六层架构冻结：Filesystem=事实源、SQLite=索引；GPU workload 必须走 Execution Engine；Run=可复现边界 | done |
+| 02 | [02_data_governance.md](./02_data_governance.md) | 2026-08-16 | 数据治理 / Manifest / GT | Manifest=数据事实源；Review=Decision Log→GT；GT 与伪标签严格分离；不可变 + SHA256 + 审计 | done |
+| 03 | [03_p0_platform_skeleton.md](./03_p0_platform_skeleton.md) | 2026-08-16 | P0 平台骨架 | app/web/storage + FastAPI/React/SQLite/launcher；验收=localhost:8767 可访问 | pending |
+| 04 | [04_p1_run_engine.md](./04_p1_run_engine.md) | 2026-08-16 | P1 Run Engine | Run 状态机 + Job Scheduler + GPU Lock + Stage Adapter；验收=sample→teacher→crosscheck 一键运行 | pending |
+| 05 | [05_p2_review_platform.md](./05_p2_review_platform.md) | 2026-08-16 | P2 审核平台 | Review UI + Decision API + 冲突/碎片检测 + GT Builder；验收=200 图/343 框可完整人工审核 | pending |
+| 06 | [06_p3_student_training.md](./06_p3_student_training.md) | 2026-08-16 | P3 学生训练 | YOLO 训练/评估 Stage + Student Registry；验收=复现 v3 mAP50≈0.995 | pending |
+| 07 | [07_p4_teacher_feedback.md](./07_p4_teacher_feedback.md) | 2026-08-16 | P4 教师反馈 | GT→LoRA→候选→回归→promote；验收=teacher_tw_v1 可注册/评估/promote/rollback | pending |
+| 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 收敛判定=修正率<5% 且一致率>95%（≥500 框、连续 2 轮）；当前基线 55.2%/34.7% 距收敛尚远 | pending |
+| 09 | [09_p6_agent_integration.md](./09_p6_agent_integration.md) | 2026-08-16 | P6 Agent 集成 | skill=API 客户端；Agent 不直接修改 Artifact；验收=Agent 走 API 推进 Run | pending |
+| 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | v1.0 全能力清单 + 验收准则 A–F（体验/可复现/可靠/治理/Agent 独立/历史兼容） | pending |
+| 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务=200 图人工复核→独立 GT→评估→教师 LoRA v1；scripts 经 Adapter 四阶段迁移；真实闭环作 P0–P2 验收数据 | in-progress |
+
+## 维护规则
+
+- 编号按阶段顺序递增；文件名 `NN_<slug>.md`
+- 每份报告落盘时在此新增/更新一行，并同步更新根目录 progress_report.md / result_report.md
+- 一句话结论保持一行，突出可验证的产出或结论
+- 编码：UTF-8（无 BOM）写入，不引入 GBK/ANSI 编码内容；乱码即重写
+
+## 与研究项目映射
+
+- 工程侧阶段报告（本目录）依赖研究侧事实：`C:\Dev\locate_anything\reports\01–15 + INDEX.md`
+- 关键交叉引用：基线（locate_anything/15）、架构（/10）、YOLO（/09、/14）、复核（/12、/13、/15）、LoRA（/05、/06、/15）

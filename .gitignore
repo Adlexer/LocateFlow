@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+web/frontend/dist/
+
+# LocateFlow runtime artifacts (Filesystem = source of truth, not committed)
+data/datasets/*
+data/manifests/*
+data/annotations/*
+data/reviews/*
+data/ground_truth/*
+models/teachers/*
+models/students/*
+models/exports/*
+runs/*
+index/*
+!data/datasets/.gitkeep
+!data/manifests/.gitkeep
+!data/annotations/.gitkeep
+!data/reviews/.gitkeep
+!data/ground_truth/.gitkeep
+!models/teachers/.gitkeep
+!models/students/.gitkeep
+!models/exports/.gitkeep
+!runs/.gitkeep
+!index/.gitkeep
+
+# OS
+Thumbs.db
+.DS_Store
