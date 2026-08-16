@@ -39,6 +39,8 @@ index/ultralytics/
 
 *.part
 
+reports/platform/
+
 # OS
 Thumbs.db
 .DS_Store

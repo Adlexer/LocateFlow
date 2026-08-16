@@ -15,7 +15,9 @@ from pydantic import BaseModel, Field
 from fastapi import HTTPException
 
 from app.core.review_service import ReviewError, ReviewService
+from app.core.convergence import ConvergenceService
 from app.core.model_service import ModelError, ModelService
+from app.core.report_service import ReportService
 from app.core.run_service import RunNotFoundError, RunService
 from app.core.state_machine import TransitionError
 from app.execution.runtime import Runtime
@@ -135,6 +137,8 @@ def create_app(
     run_service = run_service or RunService(store, runtime, scheduler)
     review_service = ReviewService(store)
     model_service = ModelService(store)
+    convergence_service = ConvergenceService(store)
+    report_service = ReportService(store, model_service)
 
     app = FastAPI(title="LocateFlow Control Plane", version=SERVICE_VERSION)
 
@@ -204,6 +208,14 @@ def create_app(
             raise HTTPException(status_code=404, detail="run not found") from exc
         except ReviewError as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.get("/api/convergence")
+    def get_convergence() -> dict:
+        return convergence_service.evaluate_runs()
+
+    @app.post("/api/reports/generate")
+    def generate_reports() -> dict:
+        return report_service.generate()
 
     @app.get("/api/models")
     def list_models(kind: str | None = None) -> list[dict]:

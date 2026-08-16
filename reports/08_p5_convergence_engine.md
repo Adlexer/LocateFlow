@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 07（P4 Teacher Feedback）
 - 定位：PROJECT.md §7 P5；把研究期"收敛准则"固化为平台自动判定
-- 状态：pending（未开始）
+- 状态：in-progress（2026-08-17 核心达成：收敛计算器 + 自动报告；质量看板含收敛状态；真实数据验证 NOT_CONVERGED）
 
 ---
 
@@ -72,3 +72,19 @@
 - 教师-YOLO 一致率：55.2%（agree 190 / mismatch 40 / teacher_only 114 / yolo_only 49）
 - 评估窗口：344 框（未达 500 框门槛）→ 判定 **NOT_CONVERGED**
 - 结论：距收敛（修正率<5% 且一致率>95%，≥500 框、连续 2 轮）仍远；v3 已能作有意义的第二意见（独立 GT F1 0.766）
+---
+
+## 9. 平台 P5 进度（2026-08-17）
+
+- ✅ Convergence Calculator：`app/core/convergence.py`——修正率<5% 且 一致率>95%（≥500 框窗口、连续 2 轮）+ 辅助 gate 类别混淆<1%；一致率=agree/teacher_boxes，修正率=(add+delete+modify)/reviewed（skip 不入分母，§1.21）
+- ✅ 数据源：ConvergenceService 从 runs/crosscheck.json + decisions.json 自动构建轮次（Run/Metric/Decision 驱动，非手抄）
+- ✅ Automatic Report：`app/core/report_service.py` 生成 reports/platform/{progress_report,result_report,INDEX}.md（从 Runs/Models/Convergence 数据）
+- ✅ API：GET /api/convergence、POST /api/reports/generate；Dashboard 显示收敛状态与阈值
+- ✅ 真实数据验证（iter_0001-0009）：
+  - iter_0001: 一致率 46.7%（10 图切片，无裁决→修正率无）
+  - iter_0002: 一致率 46.7%、修正率 53.3%
+  - iter_0003: 一致率 55.2%（344 框 < 500 窗口）
+  - → **NOT_CONVERGED**（与研究结论一致，reports/08 §8）
+- ✅ 测试 62 passed
+- 设计注记：自动报告生成于 reports/platform/（避免覆盖根目录 skill 双报告与手工 INDEX）；reports/platform/ 不入库（可再生）
+- ⏳ Quality Dashboard 深化（趋势图/每轮明细）为 P7 产品化项

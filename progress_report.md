@@ -8,7 +8,7 @@ LocateFlow Annotation Platform（工程落地项目，自 locate_anything 研究
 
 ## Current Status
 
-Running（P0✅、P1✅、P2✅、P3✅ 核心、**P4 核心✅**——Teacher Feedback/Train Stage + Teacher Registry + Regression Gate 全链路验证；下一步：真实 LoRA-vs-base 回归评估 + P5 Convergence Engine）
+Running（P0✅、P1✅、P2✅、P3✅、P4✅ 核心、**P5✅ 核心**——收敛计算器+自动报告，真实数据 NOT_CONVERGED；下一步：真实教师回归评估 + P6 Agent Integration）
 
 ---
 
@@ -16,29 +16,29 @@ Running（P0✅、P1✅、P2✅、P3✅ 核心、**P4 核心✅**——Teacher F
 
 - reports/ 00–12 + INDEX；UTF-8 无 BOM
 - 独立测试 GT 212 框；v3 F1 0.766 > 教师 0.709；反哺数据；conda+requirements；WSL 策略（reports/12）
-- P0（8767+前端）；P1 Run Engine；P2 Review（200 图/344 框可审核）；P3 训练（EvaluateStage 复现 v3 mAP50 0.995）
-- **P4 Teacher Feedback**：
-  - TeacherFeedbackStage：GT→LoRA 数据（iter_0008：tw_hgt 320 图/293 框 → train234/val12/recipe）
-  - TeacherTrainStage：train_lora.sh 适配器（WSL deepSpeed；iter_0009：3 steps，loss 1.5618，全量 LoRA checkpoint）
-  - Teacher Registry + Regression Gate（§1.25）：提升 VALIDATED+ 需 PASSED 门禁；生命周期 CANDIDATE→VALIDATED→RELEASED→ACTIVE→回滚 全验证
-  - 测试 55 passed
-  - 修复：train_lora.sh MAX_SEQ bug
+- P0（8767+前端）；P1 Run Engine；P2 Review（200 图/344 框可审核）；P3 训练（复现 v3 mAP50 0.995）；P4 教师反馈（LoRA 3steps + Registry + 门禁）
+- **P5 Convergence Engine**：
+  - 收敛计算器（§1.21-1.22）：修正率<5%、一致率>95%、窗口≥500、连续 2 轮 + 辅助 gate 类别混淆<1%
+  - ConvergenceService 从 runs 自动构建轮次；GET /api/convergence
+  - 自动报告：ReportService 生成 reports/platform/{progress,result,INDEX}.md（Run/Model 数据驱动）
+  - 真实验证：iter_0001-0009 → NOT_CONVERGED（一致率 46.7%~55.2%）
+  - 测试 62 passed
 
 ---
 
 ## In Progress
 
-- 真实回归评估：locateanything_tw_v1（LoRA）vs base 在独立 GT 上 F1/IoU（当前 regression 为占位）
-- P5 Convergence Engine（收敛计算器/质量看板/自动报告）——下一步
+- 真实教师回归评估：locateanything_tw_v1（LoRA）vs base 在独立 GT 上 F1/IoU（当前 regression 占位）
+- P6 Agent Integration（skill=API 客户端）——下一步
 - 全量复训长任务；教师 LoRA 正式 150 steps
 
 ---
 
 ## Next Step
 
-1. P5：Convergence Calculator + Quality Dashboard + Automatic Report（接入 Run/Metric 数据）
-2. 真实教师回归评估（LoRA vs base，独立 GT）
-3. P6 Agent Integration / P7 生产基线
+1. 真实教师回归评估（LoRA vs base，独立 GT）→ 覆盖占位 regression
+2. P6 Agent Integration：skills/annotation-yolo-loop 重写为 API 客户端
+3. P7 生产基线（全能力清单 + 验收 A–F）
 
 ---
 
@@ -50,23 +50,23 @@ Running（P0✅、P1✅、P2✅、P3✅ 核心、**P4 核心✅**——Teacher F
 - [2026-08-16 23:xx] 新建conda环境，从头设计安装依赖：项目最终产出requirement.txt
 - [2026-08-16 23:xx] 可以评估一下使能wsl相关收益和风险：……改为 wsl 支持，必要时候回退 windows conda。对应的，你需要在 wsl 上也建立或者复用conda环境。
 - [2026-08-17 00:xx] 按照你的计划推进，没有重大阻塞或者决策项之前不需要停下询问。
-- [2026-08-17 01:02] 继续（P3→P4 推进）
+- [2026-08-17 01:08] 继续（P4→P5 推进）
 
 ---
 
 ## Timeline
 
-- [2026-08-17 01:02] P4 实现：TeacherFeedback/TeacherTrain Stage + Regression Gate + Teacher Registry 门禁
-- [2026-08-17 01:02] iter_0008：教师反哺数据（train234/val12）；iter_0009：LoRA 3 steps（loss 1.5618，checkpoint 全量）
-- [2026-08-17 01:02] 生命周期验证：locateanything_tw_v1 CANDIDATE→…→ACTIVE→回滚；门禁阻断/放行实测
-- [2026-08-17 01:02] 修复 train_lora.sh MAX_SEQ bug；测试 55 passed
+- [2026-08-17 01:08] P5 实现：convergence.py（计算器+服务）+ report_service.py（自动报告）+ API + Dashboard 收敛区
+- [2026-08-17 01:08] 真实数据验证：iter_0001-0009 → NOT_CONVERGED（一致率 46.7%~55.2%）；自动报告生成于 reports/platform/
+- [2026-08-17 01:08] 测试 62 passed；报告/双报告更新
 
 ---
 
 ## Notes
 
 - 事实基线：v3 mAP50 0.995（平台复现）；教师 F1 0.709 / v3 F1 0.766（200 图独立 GT）
-- 教师 LoRA 训练为 WSL 特殊场景（deepSpeed，reports/12 §R）；Windows 回退不适用
+- 收敛：NOT_CONVERGED（一致率 55.2% 距 95% 远；修正率 43.9% 距 5% 远）
+- reports/platform/ 为平台自动生成（不入库，可再生）
 - 端口：8767=平台；5173=Vite dev
-- 平台进程：uvicorn session（PID 24200 @ 8767）
+- 平台进程：uvicorn session（PID 4376 @ 8767）
 - 编码约定：reports/ 统一 UTF-8（无 BOM）

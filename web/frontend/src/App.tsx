@@ -15,6 +15,12 @@ interface DatasetRow {
   manifest_path: string;
 }
 
+interface ConvergenceData {
+  status: string;
+  consecutive_passes: number;
+  required_consecutive: number;
+  rounds: { metrics: { round_id: string; teacher_boxes: number; agreement: number; correction_rate: number | null }; pass: { all: boolean } }[];
+}
 interface RunRow {
   id: string;
   project_id: string;
@@ -32,6 +38,7 @@ export default function App() {
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [datasets, setDatasets] = useState<DatasetRow[]>([]);
   const [runs, setRuns] = useState<RunRow[]>([]);
+  const [conv, setConv] = useState<ConvergenceData | null>(null);
 
   useEffect(() => {
     fetch("/api/health")
@@ -50,6 +57,10 @@ export default function App() {
       .then((r) => r.json())
       .then(setRuns)
       .catch(() => setRuns([]));
+    fetch("/api/convergence")
+      .then((r) => r.json())
+      .then(setConv)
+      .catch(() => setConv(null));
   }, []);
 
   const startRun = (id: string) =>
@@ -77,6 +88,15 @@ export default function App() {
             </li>
           ))}
         </ul>
+      )}
+
+      <h2>Convergence</h2>
+      {conv ? (
+        <p>
+          状态：<strong>{conv.status}</strong>（连续通过 {conv.consecutive_passes}/{conv.required_consecutive} 轮）—— 阈值：修正率&lt;5%、一致率&gt;95%、窗口≥500 框
+        </p>
+      ) : (
+        <p>（暂无收敛数据）</p>
       )}
 
       <h2>Runs</h2>

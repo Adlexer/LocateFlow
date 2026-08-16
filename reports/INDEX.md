@@ -16,7 +16,7 @@
 | 05 | [05_p2_review_platform.md](./05_p2_review_platform.md) | 2026-08-16 | P2 审核平台 | ✅ 平台验收达成：200 图/344 框可完整审核（iter_0003）；Review UI+Decision API+GT Builder 全链路；iter_0002 含人工裁决→GT；45 tests | done |
 | 06 | [06_p3_student_training.md](./06_p3_student_training.md) | 2026-08-16 | P3 学生训练 | 平台✅：YOLOTrain/Evaluate Stage + Student Registry；EvaluateStage 复现 v3 mAP50 0.995；训练→评估链路 iter_0006→0007；全量复训待长任务 | in-progress |
 | 07 | [07_p4_teacher_feedback.md](./07_p4_teacher_feedback.md) | 2026-08-16 | P4 教师反馈 | 平台✅：Feedback/Train Stage + Teacher Registry + Regression Gate；iter_0008 数据+iter_0009 LoRA 3steps；生命周期验证；真实回归评估待跑 | in-progress |
-| 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 收敛判定=修正率<5% 且一致率>95%（≥500 框、连续 2 轮）；真实指标=修正率 43.9%、一致率 55.2%→NOT_CONVERGED | pending |
+| 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 平台✅：收敛计算器+自动报告（reports/platform/）；真实 runs→NOT_CONVERGED（一致率 46.7%~55.2%）；62 tests；看板深化待 P7 | in-progress |
 | 09 | [09_p6_agent_integration.md](./09_p6_agent_integration.md) | 2026-08-16 | P6 Agent 集成 | skill=API 客户端；Agent 不直接修改 Artifact；验收=Agent 走 API 推进 Run | pending |
 | 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | v1.0 全能力清单 + 验收准则 A–F（体验/可复现/可靠/治理/Agent 独立/历史兼容） | pending |
 | 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估→反哺数据；P1 真实端到端 iter_0001 ✅；LoRA v1 待小步验证 | in-progress |
