@@ -37,6 +37,8 @@ index/*
 Ultralytics/
 index/ultralytics/
 
+*.part
+
 # OS
 Thumbs.db
 .DS_Store
