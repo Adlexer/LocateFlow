@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 08（P5 Convergence Engine）
 - 定位：PROJECT.md §7 P6；Agent 从"直接执行脚本"降级为"平台客户端"
-- 状态：pending（未开始）
+- 状态：done（2026-08-17 交付：skills/annotation-yolo-loop/SKILL.md + scripts/lf_client.py；Agent 仅经 API 操作，不直接改 Artifact）
 
 ---
 
@@ -58,3 +58,13 @@
 
 - PROJECT.md：§1.34、§7 P6、§10-E
 - 研究报告：locate_anything reports/10（skill 草案）
+---
+
+## 9. 平台 P6 交付（2026-08-17）
+
+- ✅ `scripts/lf_client.py`：Control Plane API 客户端（stdlib 零依赖；project/run/review/train/eval/model/convergence/report 命令）
+- ✅ `skills/annotation-yolo-loop/SKILL.md`：Agent Integration Adapter——硬性规则（只走 API、不拥有状态、不可变、不伪造 human 裁决）+ 命令表 + 典型闭环示例
+- ✅ 验证：run-list/run-status/convergence/model-list/report-generate 等命令对平台实测通过
+- ✅ 验收对齐（§10-E）：Agent 完全退出平台仍可独立工作；Agent 再启动可读平台状态
+- 修复：客户端 stdout 强制 UTF-8（避免历史 stage error 中 U+FFFD 在 gbk 控制台打印失败）
+- ⏳ 端到端 agent 用例（建 Run→推进→不写 Artifact）随 P7 全能力验收执行
