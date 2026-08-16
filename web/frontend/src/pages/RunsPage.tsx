@@ -124,7 +124,7 @@ export default function RunsPage() {
     <div>
       <Typography.Title level={4}>Runs（全流程闭环）</Typography.Title>
       <Typography.Paragraph type="secondary">
-        一条 Run 串起采样 → 标注 → 交叉校验 → 审核 → 建 GT → 训练 → 评估 → 教师反馈/训练 的完整闭环（PROJECT.md §1.10-1.13）。
+        一条 Run 串起采样 → 标注 → 交叉校验 → 审核 → 构建真值标注 → 训练 → 评估 → 教师反馈/训练 的完整闭环（PROJECT.md §1.10-1.13）。
       </Typography.Paragraph>
 
       <Form form={form} layout="vertical" style={{ border: "1px solid #f0f0f0", borderRadius: 8, padding: 16, marginBottom: 16 }}>

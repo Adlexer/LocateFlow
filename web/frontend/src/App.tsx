@@ -105,10 +105,10 @@ export default function App() {
           {collapsed ? (
             <span style={{ fontSize: 15 }}>LF</span>
           ) : (
-            <>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", lineHeight: 1.2 }}>
               <span>LocateFlow</span>
-              <div style={{ fontSize: 11, fontWeight: 400, opacity: 0.65, marginTop: 2 }}>Annotation Platform</div>
-            </>
+              <span style={{ fontSize: 11, fontWeight: 400, opacity: 0.65, marginTop: 2 }}>Annotation Platform</span>
+            </div>
           )}
         </div>
         <Menu

@@ -79,7 +79,7 @@ export const STAGE_LABEL: Record<string, string> = {
   TEACHER_ANNOTATE: "TEACHER_ANNOTATE（教师标注）",
   CROSSCHECK: "CROSSCHECK（交叉校验）",
   REVIEW: "REVIEW（人工审核）",
-  BUILD_GT: "BUILD_GT（构建 GT）",
+  BUILD_GT: "BUILD_GT（构建真值标注）",
   YOLO_TRAIN: "YOLO_TRAIN（学生训练）",
   EVALUATE: "EVALUATE（评估）",
   TEACHER_FEEDBACK: "TEACHER_FEEDBACK（教师反馈）",
