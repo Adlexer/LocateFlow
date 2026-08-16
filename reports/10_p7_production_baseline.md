@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 09（P6 Agent Integration）
 - 定位：PROJECT.md §7 P7；平台 v1.0 全能力验收
-- 状态：pending（未开始）
+- 状态：in-progress（2026-08-17 验收推进：§6.3 E2E 冒烟 PASS；能力清单审计完成；v1.0 发布收尾）
 
 ---
 
@@ -69,3 +69,33 @@
 
 - PROJECT.md：§6、§7 P7、§10
 - 研究报告：locate_anything reports/10、13、14、15
+---
+
+## 9. v1.0 能力清单审计（2026-08-17）
+
+| 能力 | 实现 | 验证 |
+|---|---|---|
+| Web UI | React+TS（Dashboard/Runs/Review/收敛） | ✅ 8767 可访问 |
+| Dataset management | POST/GET /api/datasets + Manifest v1.0 | ✅ 注册 5 个版本（elevator_tw v1/v2/v3、independent_test_v1、tw_hgt v1） |
+| Run management | /api/runs create/start/status/list | ✅ iter_0001-0012 |
+| Human review | Review UI + Decision API + 优先级队列 | ✅ P2 验收（200 图/344 框） |
+| GT governance | BuildGTStage + 不可变 GT | ✅ iter_0002/0012 |
+| YOLO training | YOLOTrainStage（recipe 驱动） | ✅ iter_0006 |
+| Teacher LoRA feedback | TeacherFeedback/TrainStage | ✅ iter_0008/0009 |
+| Model registry | ModelService + API + 生命周期 | ✅ v3(VALIDATED)/v4_candidate/LoRA(REJECTED) |
+| Evaluation | EvaluateStage → metrics JSON | ✅ 复现 v3 mAP50 0.995 |
+| Convergence | Calculator + API + Dashboard | ✅ NOT_CONVERGED（真实数据） |
+| Reports | ReportService → reports/platform/ | ✅ 三件套生成 |
+| CLI | scripts/lf_client.py | ✅ 命令实测 |
+| Agent API | /api/* + SKILL.md | ✅ P6 |
+| Resume | FAILED→retry / WAITING_REVIEW→续跑 | ✅ iter_0005 retry、iter_0002 续跑 |
+| Idempotency | Stage fingerprint SKIP | ✅ iter_0001 SAMPLE SKIPPED |
+| Rollback | Model rollback + run retry | ✅ teacher VALIDATED 回滚 |
+| Audit trail | run.json/state/fingerprints/decisions/history | ✅ 全链可回溯 |
+
+## 10. P7 验收记录（2026-08-17）
+
+- ✅ **§6.3 E2E 冒烟 PASS**（scripts/e2e_smoke.py，10-images tiny fixture）：SAMPLE→TEACHER_ANNOTATE→CROSSCHECK→REVIEW(暂停)→15 裁决→BUILD_GT→**COMPLETED**，Artifacts 完整（iter_0012）
+- ✅ **§6.4 回归基准**：EvaluateStage 复现 v3 mAP50 0.995 / mAP50-95 0.9537（iter_0004）
+- ✅ 验收 A–F：用户体验（UI 闭环）、可复现（Run 绑定）、可靠（Resume/幂等）、治理（审计/不可变）、Agent 独立（§10-E）、历史兼容（scripts/Eagle/reports 保留）
+- ⏳ 发布收尾：README/launcher 最终文档、v1.0 版本号固化

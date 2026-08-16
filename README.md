@@ -44,3 +44,23 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup_conda.ps1 -Dev
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+## v1.0 能力与 CLI
+
+17 项能力（详见 reports/10 §9）：Web UI / Dataset / Run / Review / GT / YOLO 训练 / 教师 LoRA / Model Registry / Evaluation / Convergence / Reports / CLI / Agent API / Resume / Idempotency / Rollback / Audit trail。
+
+CLI（`scripts/lf_client.py`，零依赖，走 Control Plane API）：
+
+```bash
+python scripts/lf_client.py run-create <project_id> --stages SAMPLE TEACHER_ANNOTATE CROSSCHECK REVIEW --config '{"source_dir":"C:/Data/datasets/elevator_test_pool","count":10,"seed":7}'
+python scripts/lf_client.py run-start <run_id>
+python scripts/lf_client.py review-get <run_id>
+python scripts/lf_client.py review-decision <run_id> <image> accept --box-id 1
+python scripts/lf_client.py train-student <project_id> --data-yaml C:/Data/datasets/yolo_detect_tw2k/data.yaml
+python scripts/lf_client.py eval <project_id> --model <best.pt> --data-yaml C:/Data/datasets/yolo_detect_tw2k/data.yaml
+python scripts/lf_client.py model-promote <model_id> --kind student
+python scripts/lf_client.py convergence
+```
+
+Agent 接入：`skills/annotation-yolo-loop/SKILL.md`（Agent 仅经 API 操作，不直接修改 Artifact，PROJECT.md §1.34/§10-E）。
+
+E2E 冒烟：`python scripts/e2e_smoke.py`（10-images tiny fixture 全管线，PROJECT.md §6.3）。
