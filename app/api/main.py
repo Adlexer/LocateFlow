@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from fastapi import HTTPException
 
+from app.core.review_service import ReviewError, ReviewService
 from app.core.run_service import RunNotFoundError, RunService
 from app.core.state_machine import TransitionError
 from app.execution.runtime import Runtime
@@ -30,6 +31,18 @@ class ProjectCreate(BaseModel):
     name: str
     classes: list[ClassDef] = Field(default_factory=list)
     description: str = ""
+
+
+class ReviewDecision(BaseModel):
+    image: str
+    box_id: int | None = None
+    decision: str
+    reason: str | None = None
+    box: dict | None = None
+
+
+class RunStart(BaseModel):
+    stages: list[str] | None = None
 
 
 class RunCreate(BaseModel):
@@ -109,6 +122,7 @@ def create_app(
     runtime = runtime or Runtime()
     scheduler = scheduler or Scheduler(root / "index" / "gpu.lock")
     run_service = run_service or RunService(store, runtime, scheduler)
+    review_service = ReviewService(store)
 
     app = FastAPI(title="LocateFlow Control Plane", version=SERVICE_VERSION)
 
@@ -153,9 +167,9 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.post("/api/runs/{run_id}/start")
-    def start_run(run_id: str) -> dict:
+    def start_run(run_id: str, body: RunStart | None = None) -> dict:
         try:
-            return run_service.start(run_id)
+            return run_service.start(run_id, stages=body.stages if body else None)
         except RunNotFoundError as exc:
             raise HTTPException(status_code=404, detail="run not found") from exc
         except TransitionError as exc:
@@ -169,6 +183,24 @@ def create_app(
             return run_service.get(run_id)
         except RunNotFoundError as exc:
             raise HTTPException(status_code=404, detail="run not found") from exc
+
+    @app.get("/api/reviews/{run_id}")
+    def get_review(run_id: str) -> dict:
+        try:
+            return review_service.get_review(run_id)
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except ReviewError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+    @app.post("/api/reviews/{run_id}/decision")
+    def post_decision(run_id: str, body: ReviewDecision) -> dict:
+        try:
+            return review_service.submit_decision(run_id, body.model_dump())
+        except RunNotFoundError as exc:
+            raise HTTPException(status_code=404, detail="run not found") from exc
+        except ReviewError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.post("/api/datasets", status_code=201)
     def create_dataset(manifest: DatasetManifest) -> dict:
@@ -195,6 +227,10 @@ def create_app(
 
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    runs_dir = root / "runs"
+    if runs_dir.is_dir():
+        app.mount("/runs", StaticFiles(directory=runs_dir), name="runs")
 
     return app
 

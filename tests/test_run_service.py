@@ -68,3 +68,30 @@ def test_get_missing_raises(tmp_path):
     svc, _ = _service(tmp_path)
     with pytest.raises(RunNotFoundError):
         svc.get("iter_9999")
+
+def test_review_last_ends_waiting_review(tmp_path):
+    """REVIEW as the final stage must end in WAITING_REVIEW (human gate)."""
+    from app.pipeline.stages.review import build_review_manifest
+
+    src = tmp_path / "pool"
+    src.mkdir()
+    (src / "a.jpg").write_bytes(b"x")
+    svc, store = _service(tmp_path)
+    run_dir = store.run_dir("iter_0001")
+    sample = run_dir / "artifacts" / "sample"
+    svc.create_run(
+        "p",
+        stages=["REVIEW"],
+        config={"source_dir": str(src), "sample_dir": str(sample)},
+    )
+    # fabricate sample+crosscheck so REVIEW can build a manifest
+    sample.mkdir(parents=True, exist_ok=True)
+    (sample / "a.jpg").write_bytes(b"x")
+    cc = run_dir / "artifacts" / "crosscheck"
+    cc.mkdir(parents=True)
+    (cc / "worksheet.jsonl").write_text(
+        '{"image": "a.jpg", "teacher_boxes": 0, "yolo_boxes": 0, "verdicts": []}\n',
+        encoding="utf-8",
+    )
+    result = svc.start("iter_0001")
+    assert result["state"] == "WAITING_REVIEW"

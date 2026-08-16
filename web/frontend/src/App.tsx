@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ReviewPage from "./ReviewPage";
 
 interface ProjectRow {
   id: string;
@@ -23,6 +24,10 @@ interface RunRow {
 }
 
 export default function App() {
+  const path = window.location.pathname;
+  const reviewMatch = path.match(/^\/review\/([^/]+)/);
+  if (reviewMatch) return <ReviewPage runId={decodeURIComponent(reviewMatch[1])} />;
+
   const [health, setHealth] = useState<string>("loading");
   const [projects, setProjects] = useState<ProjectRow[]>([]);
   const [datasets, setDatasets] = useState<DatasetRow[]>([]);
@@ -84,7 +89,8 @@ export default function App() {
               <code>{run.id}</code> — {run.state} [{run.stages.join(", ")}]{" "}
               {run.state !== "COMPLETED" && run.state !== "RUNNING" && (
                 <button onClick={() => startRun(run.id)}>start</button>
-              )}
+              )}{" "}
+              <a href={`/review/${run.id}`}>review</a>
             </li>
           ))}
         </ul>

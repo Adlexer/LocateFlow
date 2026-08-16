@@ -77,3 +77,9 @@
 - ✅ 测试 38 passed（scheduler/stages/run_service/api_runs）
 - ⏳ 待接阶段：REVIEW/BUILD_GT（P2）、YOLOTrain/Evaluate（P3）、TeacherFeedback（P4）
 - 已知修复：WSL 子进程输出按 utf-8 解码（Windows gbk 默认解码会崩）；教师模型默认路径 ~/data/models/LocateAnything-3B
+---
+
+## 10. 阶段衔接（2026-08-17）
+
+- REVIEW/BUILD_GT 阶段已在 P2 落地（reports/05）；Run 状态机支持 REVIEW 后 WAITING_REVIEW 暂停与续跑
+- P1 验收（sample→teacher→crosscheck 一键运行）持续有效：iter_0001/0002/0003 均经同一引擎驱动

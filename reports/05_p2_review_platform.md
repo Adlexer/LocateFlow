@@ -72,3 +72,17 @@
 - 独立测试 GT：200 图 / 212 框（scooter 125 / bicycle 87）；空图 24 张（背景负样本）
 - 产物：`C:\Data\datasets\elevator_test_gt`（含 gt_summary.json）；评审工件 `outputs\elevator_review_test\`
 - 平台 Review UI 仍为 P2 待建；本轮复核为研究侧 reviewer.html 完成（Golden Workflow 数据验收）
+---
+
+## 10. 平台 P2 验收达成（2026-08-17）
+
+- ✅ ReviewStage：从 crosscheck worksheet 构建审核清单（apply_review 兼容格式 + 优先级标注）
+- ✅ 队列优先级（§1.8）：P0 class_mismatch > P1 teacher_only/yolo_only > P2 low IoU > P3 agreement（200 图分布：P0=35 / P1=88 / P3=77）
+- ✅ Review API：GET /api/reviews/{run_id}（清单+进度+队列）、POST /api/reviews/{run_id}/decision（accept/delete/wrong_class/add，校验+幂等）
+- ✅ Review UI（React）：/review/{run_id} 画布叠加（教师实线/教师蓝红/YOLO 橙虚线/已接受绿）、逐框裁决按钮、←/→ 导航、进度条
+- ✅ BuildGTStage：apply_review.py 适配器 → GT（YOLO txt + gt_summary.json），不可变
+- ✅ 状态机：REVIEW 后暂停 WAITING_REVIEW（人工介入），续跑 BUILD_GT → COMPLETED
+- ✅ 真实端到端 iter_0002（10 图）：全管线 + 15 裁决（accept7/wrong4/delete4）→ GT 11 框（scooter6/bicycle5）
+- ✅ 验收数据 iter_0003（200 图）：SAMPLE→TEACHER_ANNOTATE→CROSSCHECK→REVIEW 全跑通，**344 框可完整审核**，图片静态服务正常
+- ✅ 测试 45 passed
+- ⏳ 产品化打磨（P7）：批量裁决、同目标跨类冲突标记、碎片合并建议（研究期 TODO 项）

@@ -17,7 +17,9 @@ from app.core.state_machine import RunStateMachine, TransitionError
 from app.execution.runtime import Runtime
 from app.execution.scheduler import Scheduler
 from app.pipeline.stages.base import Stage, StageStatus
+from app.pipeline.stages.build_gt import BuildGTStage
 from app.pipeline.stages.crosscheck import CrossCheckStage
+from app.pipeline.stages.review import ReviewStage
 from app.pipeline.stages.sample import SampleStage
 from app.pipeline.stages.teacher_annotate import TeacherAnnotateStage
 from app.storage.artifact_store import ArtifactStore
@@ -26,6 +28,8 @@ _STAGE_TYPES: dict[str, type[Stage]] = {
     "SAMPLE": SampleStage,
     "TEACHER_ANNOTATE": TeacherAnnotateStage,
     "CROSSCHECK": CrossCheckStage,
+    "REVIEW": ReviewStage,
+    "BUILD_GT": BuildGTStage,
 }
 
 
@@ -105,29 +109,62 @@ class RunService:
             raise RunNotFoundError(run_id)
         return json.loads(p.read_text(encoding="utf-8"))
 
-    # ---- start ----
-    def start(self, run_id: str) -> dict:
+    @staticmethod
+    def _final_state(stages: list[str], stage_results: dict) -> RunState:
+        """REVIEW-gated runs end in WAITING_REVIEW until GT is built (§1.11/1.12)."""
+        done = (StageStatus.EXECUTED, StageStatus.SKIPPED)
+        if "REVIEW" in stages and stage_results.get("BUILD_GT", {}).get("status") not in done:
+            return RunState.WAITING_REVIEW
+        return RunState.COMPLETED
+
+    # ---- start / continue ----
+    def start(self, run_id: str, stages: list[str] | None = None) -> dict:
         run_meta = self._read_meta(run_id)
         state = self._read_state(run_id)
-        if state["state"] not in (RunState.CREATED.value, RunState.FAILED.value):
+        final_stages = stages or run_meta["stages"]
+        unknown = [s for s in final_stages if s not in _STAGE_TYPES]
+        if unknown:
+            raise ValueError(f"unknown stages: {unknown}")
+
+        allowed = {
+            RunState.CREATED.value,
+            RunState.FAILED.value,
+            RunState.WAITING_REVIEW.value,
+            RunState.REVIEWING.value,
+        }
+        if state["state"] not in allowed:
             raise TransitionError(
                 f"cannot start run {run_id} from state {state['state']}"
             )
 
-        sm = RunStateMachine()
-        sm.transition(RunState.QUEUED)
-        sm.transition(RunState.RUNNING)
-        stage_results: dict[str, dict] = {}
+        stage_results: dict[str, dict] = dict(state.get("stage_results", {}))
+        done = (StageStatus.EXECUTED, StageStatus.SKIPPED)
+        pending = [
+            s for s in final_stages
+            if stage_results.get(s, {}).get("status") not in done
+        ]
+        if not pending:
+            self._write_state(run_id, self._final_state(final_stages, stage_results), stage_results)
+            return self.get(run_id)
+
+        # reconstruct ctx from config + prior stage outputs
         ctx: dict = dict(run_meta.get("config") or {})
-        # feed prior sample outputs into later stages via ctx
-        for name in run_meta["stages"]:
+        for s in final_stages:
+            if stage_results.get(s, {}).get("status") in done:
+                ctx.update(stage_results[s].get("outputs", {}))
+
+        current_state = (
+            RunState.REVIEWING if state["state"] in (
+                RunState.WAITING_REVIEW.value, RunState.REVIEWING.value
+            ) else RunState.RUNNING
+        )
+        for name in pending:
             stage = _STAGE_TYPES[name](self.store, self.runtime, self.store.run_dir(run_id))
-            inputs = dict(ctx)
             if stage.needs_gpu:
                 with self.scheduler.gpu():
-                    result = stage.run(inputs)
+                    result = stage.run(ctx)
             else:
-                result = stage.run(inputs)
+                result = stage.run(ctx)
             stage_results[name] = {
                 "status": result.status,
                 "error": result.error,
@@ -137,8 +174,12 @@ class RunService:
                 self._write_state(run_id, RunState.FAILED, stage_results)
                 return self.get(run_id)
             ctx.update(result.outputs)
+            # human-in-the-loop pause: after REVIEW, wait for decisions
+            if name == "REVIEW" and name != final_stages[-1]:
+                self._write_state(run_id, RunState.WAITING_REVIEW, stage_results)
+                return self.get(run_id)
 
-        self._write_state(run_id, RunState.COMPLETED, stage_results)
+        self._write_state(run_id, self._final_state(final_stages, stage_results), stage_results)
         return self.get(run_id)
 
     # ---- read ----
