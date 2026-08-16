@@ -3,7 +3,7 @@
 - 日期：2026-08-16
 - 承接：报告 09（P6 Agent Integration）
 - 定位：PROJECT.md §7 P7；平台 v1.0 全能力验收
-- 状态：in-progress（2026-08-17 验收推进：§6.3 E2E 冒烟 PASS；能力清单审计完成；v1.0 发布收尾）
+- 状态：done（2026-08-17 **v1.0.0 发布**：§6.3 E2E PASS、17 项能力审计✅、版本固化）
 
 ---
 
@@ -99,3 +99,11 @@
 - ✅ **§6.4 回归基准**：EvaluateStage 复现 v3 mAP50 0.995 / mAP50-95 0.9537（iter_0004）
 - ✅ 验收 A–F：用户体验（UI 闭环）、可复现（Run 绑定）、可靠（Resume/幂等）、治理（审计/不可变）、Agent 独立（§10-E）、历史兼容（scripts/Eagle/reports 保留）
 - ⏳ 发布收尾：README/launcher 最终文档、v1.0 版本号固化
+---
+
+## 11. v1.0.0 发布（2026-08-17）
+
+- 版本固化：SERVICE_VERSION=1.0.0、pyproject 1.0.0、README 标注 v1.0.0
+- 验收 A–F 全部满足（§10）：体验/可复现/可靠/治理/Agent 独立/历史兼容
+- 平台能力：Web UI / Dataset / Run / Review / GT / YOLO 训练 / 教师 LoRA / Model Registry / Evaluation / Convergence / Reports / CLI / Agent API / Resume / Idempotency / Rollback / Audit trail（17 项）
+- 后续科学迭代（平台已支持）：教师 LoRA 正式训练（150 steps）、全量复训、向 CONVERGED 收敛——属于业务域持续工作，非平台缺口

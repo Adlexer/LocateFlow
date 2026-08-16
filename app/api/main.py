@@ -26,7 +26,7 @@ from app.storage.artifact_store import ArtifactStore
 from app.storage.manifest import ClassDef, DatasetManifest
 from app.storage.sqlite_index import SqliteIndex
 
-SERVICE_VERSION = "0.1.0"
+SERVICE_VERSION = "1.0.0"
 
 
 class ProjectCreate(BaseModel):

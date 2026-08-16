@@ -18,7 +18,7 @@
 | 07 | [07_p4_teacher_feedback.md](./07_p4_teacher_feedback.md) | 2026-08-16 | P4 教师反馈 | 平台✅：Feedback/Train Stage + Teacher Registry + Regression Gate；iter_0008 数据+iter_0009 LoRA 3steps；生命周期验证；真实回归评估待跑 | in-progress |
 | 08 | [08_p5_convergence_engine.md](./08_p5_convergence_engine.md) | 2026-08-16 | P5 收敛引擎 | 平台✅：收敛计算器+自动报告（reports/platform/）；真实 runs→NOT_CONVERGED（一致率 46.7%~55.2%）；62 tests；看板深化待 P7 | in-progress |
 | 09 | [09_p6_agent_integration.md](./09_p6_agent_integration.md) | 2026-08-16 | P6 Agent 集成 | ✅ 交付：SKILL.md（API 客户端硬规则+命令表）+ lf_client.py；实测通过；Agent 不直接改 Artifact | done |
-| 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | 17 项能力清单审计✅；§6.3 E2E 冒烟 PASS（iter_0012）；§6.4 复现 v3 mAP50 0.995；数据集版本链注册；发布收尾中 | in-progress |
+| 10 | [10_p7_production_baseline.md](./10_p7_production_baseline.md) | 2026-08-16 | P7 生产基线 | ✅ **v1.0.0 发布**：17 项能力✅、§6.3 E2E PASS、§6.4 复现 v3 mAP50 0.995、验收 A–F 满足 | done |
 | 11 | [11_migration_and_golden_workflow.md](./11_migration_and_golden_workflow.md) | 2026-08-16 | 迁移与 Golden Workflow | 立即任务✅：复核→独立 GT→评估→反哺数据；P1 真实端到端 iter_0001 ✅；LoRA v1 待小步验证 | in-progress |
 | 12 | [12_runtime_strategy_wsl.md](./12_runtime_strategy_wsl.md) | 2026-08-16 | 运行时策略：WSL 优先 + 回退 | 评估收益（研究对齐/deepspeed/flash-attn）与风险（双环境//mnt/c/GPU 锁）；决策 WSL 优先 auto 回退；WSL envs 复用+新建，runtime.py 落地 | done |
 

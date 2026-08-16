@@ -1,4 +1,4 @@
-# LocateFlow Annotation Platform
+# LocateFlow Annotation Platform（v1.0.0）
 
 本地视觉数据闭环平台（LocateAnything VLM → YOLO 自动标注、人工裁决、学生训练、教师反馈与模型导出）。
 
